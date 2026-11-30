@@ -105,7 +105,7 @@ Shader "TowerBend/Lit"
             #pragma vertex TowerTessVertex
             #pragma hull TowerTessHull
             #pragma domain TowerTessDomain
-            #pragma fragment LitPassFragment
+            #pragma fragment TowerLitPassFragment
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
@@ -182,6 +182,23 @@ Shader "TowerBend/Lit"
 
             #define TOWER_PASS_VERTEX LitPassVertex
             #include "TowerTessellationStages.hlsl"
+
+            #include "TowerSeeThrough.hlsl"
+            void TowerLitPassFragment(
+                Varyings input
+                , out half4 outColor : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                TowerSeeThroughClip(input.positionCS);
+                LitPassFragment(input, outColor
+            #ifdef _WRITE_RENDERING_LAYERS
+                    , outRenderingLayers
+            #endif
+                );
+            }
             ENDHLSL
         }
 
@@ -252,7 +269,7 @@ Shader "TowerBend/Lit"
             #pragma vertex TowerTessVertex
             #pragma hull TowerTessHull
             #pragma domain TowerTessDomain
-            #pragma fragment LitGBufferPassFragment
+            #pragma fragment TowerLitGBufferPassFragment
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local_fragment _ALPHATEST_ON
@@ -322,6 +339,13 @@ Shader "TowerBend/Lit"
 
             #define TOWER_PASS_VERTEX LitGBufferPassVertex
             #include "TowerTessellationStages.hlsl"
+
+            #include "TowerSeeThrough.hlsl"
+            GBufferFragOutput TowerLitGBufferPassFragment(Varyings input)
+            {
+                TowerSeeThroughClip(input.positionCS);
+                return LitGBufferPassFragment(input);
+            }
             ENDHLSL
         }
 
@@ -341,7 +365,7 @@ Shader "TowerBend/Lit"
             #pragma vertex TowerTessVertex
             #pragma hull TowerTessHull
             #pragma domain TowerTessDomain
-            #pragma fragment DepthOnlyFragment
+            #pragma fragment TowerDepthOnlyFragment
 
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local _PARALLAXMAP
@@ -376,6 +400,13 @@ Shader "TowerBend/Lit"
 
             #define TOWER_PASS_VERTEX DepthOnlyVertex
             #include "TowerTessellationStages.hlsl"
+
+            #include "TowerSeeThrough.hlsl"
+            half TowerDepthOnlyFragment(Varyings input) : SV_TARGET
+            {
+                TowerSeeThroughClip(input.positionCS);
+                return DepthOnlyFragment(input);
+            }
             ENDHLSL
         }
 
@@ -394,7 +425,7 @@ Shader "TowerBend/Lit"
             #pragma vertex TowerTessVertex
             #pragma hull TowerTessHull
             #pragma domain TowerTessDomain
-            #pragma fragment DepthNormalsFragment
+            #pragma fragment TowerDepthNormalsFragment
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
@@ -434,6 +465,23 @@ Shader "TowerBend/Lit"
 
             #define TOWER_PASS_VERTEX DepthNormalsVertex
             #include "TowerTessellationStages.hlsl"
+
+            #include "TowerSeeThrough.hlsl"
+            void TowerDepthNormalsFragment(
+                Varyings input
+                , out half4 outNormalWS : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                TowerSeeThroughClip(input.positionCS);
+                DepthNormalsFragment(input, outNormalWS
+            #ifdef _WRITE_RENDERING_LAYERS
+                    , outRenderingLayers
+            #endif
+                );
+            }
             ENDHLSL
         }
 
@@ -479,7 +527,7 @@ Shader "TowerBend/Lit"
             #pragma vertex TowerTessVertex
             #pragma hull TowerTessHull
             #pragma domain TowerTessDomain
-            #pragma fragment TowerMotionVectorFragment
+            #pragma fragment TowerLitMotionVectorFragment
 
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -490,6 +538,13 @@ Shader "TowerBend/Lit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "TowerMotionVectors.hlsl"
+
+            #include "TowerSeeThrough.hlsl"
+            float4 TowerLitMotionVectorFragment(Varyings input) : SV_Target
+            {
+                TowerSeeThroughClip(input.positionCS);
+                return TowerMotionVectorFragment(input);
+            }
             ENDHLSL
         }
     }

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3807508459862159534}
   - component: {fileID: 5900401287805356401}
   - component: {fileID: 7246813590274615803}
+  - component: {fileID: 202055515897592560}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -51,8 +52,6 @@ MonoBehaviour:
   respawnPoint: {fileID: 0}
   blackPanel: {fileID: 0}
   pausedText: {fileID: 0}
-  fadeDuration: 0.5
-  blackScreenDuration: 0.25
 --- !u!114 &5900401287805356401
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92,3 +91,28 @@ MonoBehaviour:
   fadePanel: {fileID: 0}
   fadeDuration: 0.5
   blackScreenDuration: 0.25
+--- !u!114 &202055515897592560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3583520741389456772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aaebbc71b2f2fd409f14944bb299a16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerSeeThrough
+  target: {fileID: 0}
+  targetOffset: {x: 0, y: 1, z: 0}
+  radius: 0.2
+  edgeSoftness: 0.4
+  wallOpacity: 0.1
+  depthOffset: 1
+  onlyWhenOccluded: 1
+  occluderLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  occlusionProbeRadius: 0.3
+  fadeSpeed: 4
+  showInSceneView: 0
