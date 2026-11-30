@@ -29,6 +29,9 @@ public class TowerSeeThrough : MonoBehaviour
     [Tooltip("Only surfaces at least this much closer to the camera than the target are cut (world units). " +
              "Raise it if the front faces of the floor the player stands on get cut.")]
     [SerializeField, Min(0f)] private float depthOffset = 1f;
+    [Tooltip("Breaks up the regular dither grid with per-pixel noise. 0 = clean ordered pattern, " +
+             "1 = pure noise (grainier). The average opacity is the same either way.")]
+    [SerializeField, Range(0f, 1f)] private float ditherNoise = 0.5f;
 
     [Header("When")]
     [Tooltip("Only open the hole when something blocks the camera's view of the target (3D colliders on the Occluder Layers). " +
@@ -45,6 +48,7 @@ public class TowerSeeThrough : MonoBehaviour
 
     static readonly int TargetId = Shader.PropertyToID("_TowerSeeThroughTarget");
     static readonly int ShapeId = Shader.PropertyToID("_TowerSeeThroughShape");
+    static readonly int NoiseId = Shader.PropertyToID("_TowerSeeThroughNoise");
 
     // How often to retry finding the player by tag while it is missing (seconds), so a player that
     // spawns later is picked up without searching every frame.
@@ -144,5 +148,6 @@ public class TowerSeeThrough : MonoBehaviour
 
         Shader.SetGlobalVector(TargetId, new Vector4(point.x, point.y, point.z, camStrength));
         Shader.SetGlobalVector(ShapeId, new Vector4(radius, edgeSoftness, wallOpacity, depthOffset));
+        Shader.SetGlobalVector(NoiseId, new Vector4(ditherNoise, 0f, 0f, 0f));
     }
 }

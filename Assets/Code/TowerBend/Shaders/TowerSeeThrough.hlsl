@@ -36,6 +36,28 @@ float TowerBayer8(uint2 p)
     return (v + 0.5) / 64.0;
 }
 
+float4 _TowerSeeThroughNoise;  // x: noise amount 0..1 (0 = pure Bayer grid, 1 = pure per-pixel noise)
+
+// Per-pixel white noise in [0, 1) from an integer hash (PCG-style), so there is no
+// repeating structure at any scale.
+float TowerHashNoise(uint2 p)
+{
+    uint h = p.x * 1664525u + p.y * 1013904223u;
+    h = h * 747796405u + 2891336453u;
+    h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u;
+    h = (h >> 22u) ^ h;
+    return (h & 0x00FFFFFFu) / 16777216.0;
+}
+
+// Dither threshold: the Bayer grid shifted by per-pixel noise. Because the Bayer
+// values are evenly spread over (0, 1), adding any offset and wrapping keeps the
+// thresholds evenly spread, so the average opacity stays the same for any amount;
+// only the regular grid look gets broken up.
+float TowerSeeThroughThreshold(uint2 p)
+{
+    return frac(TowerBayer8(p) + saturate(_TowerSeeThroughNoise.x) * TowerHashNoise(p));
+}
+
 // Eye (view) depth of a fragment from its SV_Position.
 float TowerFragmentEyeDepth(float4 svPosition)
 {
@@ -87,7 +109,7 @@ void TowerSeeThroughClip(float4 svPosition)
     float inside = 1.0 - smoothstep(radius * (1.0 - softness), radius, dist);
 
     float opacity = lerp(1.0, saturate(_TowerSeeThroughShape.z), inside * inFront * strength);
-    clip(opacity - TowerBayer8((uint2)svPosition.xy));
+    clip(opacity - TowerSeeThroughThreshold((uint2)svPosition.xy));
 }
 
 #endif // TOWER_SEE_THROUGH_INCLUDED
