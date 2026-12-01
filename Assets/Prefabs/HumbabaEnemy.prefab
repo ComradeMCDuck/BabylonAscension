@@ -235,7 +235,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &983686104802044980
 Transform:
   m_ObjectHideFlags: 0
@@ -669,6 +669,7 @@ MonoBehaviour:
   eyeOffset: {x: 0, y: 0.5}
   spriteRenderer: {fileID: 3351490166364712506}
   spriteFacesRight: 1
+  ambushVisual: {fileID: 0}
 --- !u!114 &2070423413871693275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -806,6 +807,7 @@ MonoBehaviour:
   animator: {fileID: 2915255685171726295}
   attackingParameter: SlashStart
   attackStateName: Humbaba_Attack
+  windupBeforeAnimation: 1
   hitbox: {fileID: 5021931792892402939}
   slashStart: {x: -0.1, y: 0.06}
   slashEnd: {x: 2.5, y: 1.5}

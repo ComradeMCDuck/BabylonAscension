@@ -3,11 +3,13 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// An ambush: when the player walks into this object's trigger Collider2D, each listed enemy prefab is spawned
-/// standing on its Start waypoint and leaps along an exact arc (like an EnemyLink jump) onto its End waypoint.
-/// During the leap the enemy can't be damaged, doesn't attack and ignores the player (EnemyBehavior's Ambush state);
-/// once it lands it chases the player like any other enemy.
-/// Waypoints are plain Transforms (e.g. empty children) and snap to the ground below them, like EnemyLink points.
+/// An ambush: each listed enemy prefab is spawned standing on its End waypoint, with its visuals waiting at its Start
+/// waypoint, which can be anywhere in 3D, e.g. far back in the background where a watchful player can spot it
+/// (Spawn At Level Start). When the player walks into this object's trigger Collider2D, the visuals fly in along an
+/// arc from Start to End. The enemy itself (collider, movement) never leaves End, so platforms
+/// between Start and End can't get in the way. During the fly-in the enemy can't be damaged, doesn't attack and
+/// ignores the player (EnemyBehavior's Ambush state); afterwards it chases the player like any other enemy.
+/// End snaps to the ground below it, like an EnemyLink point; Start is used exactly as placed.
 /// The arcs are drawn in the Scene view when this object is selected.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
@@ -18,10 +20,13 @@ public class EnemyAmbush : MonoBehaviour
     {
         [Tooltip("Enemy prefab to spawn. Its root needs an EnemyBehavior.")]
         public EnemyBehavior prefab;
-        [Tooltip("Where the enemy spawns (its feet). Snaps to the ground below unless Snap Start To Ground is off.")]
+        [Tooltip("Where the enemy's visuals fly in from (its feet). Any position, including Z (depth): only the visuals " +
+                 "are ever here, so it can be inside walls or far in the background.")]
         public Transform start;
-        [Tooltip("Where the leap lands (the enemy's feet). Snaps to the ground below.")]
+        [Tooltip("Where the enemy spawns and lands (its feet). Snaps to the ground below.")]
         public Transform end;
+        [Tooltip("How far above the higher of Start and End this enemy's arc peaks.")]
+        [Min(0f)] public float arcHeight = 1.5f;
         [Tooltip("Seconds after the trigger before this enemy spawns, to stagger the ambush.")]
         [Min(0f)] public float delay;
         [Tooltip("Patrol between these two points (only X is used) once it loses the player. " +
@@ -32,27 +37,33 @@ public class EnemyAmbush : MonoBehaviour
 
     // Automatic patrol areas stay this far from the landing platform's edges, so the enemy doesn't walk off.
     private const float PatrolEdgeMargin = 0.5f;
+    // Line segments per arc in the Scene view.
+    private const int ArcSegments = 24;
 
-    [Tooltip("The enemies of this ambush, each with its own spawn and landing waypoint.")]
+    [Tooltip("The enemies of this ambush, each with its own start and landing waypoint.")]
     [SerializeField] private AmbushEnemy[] enemies = Array.Empty<AmbushEnemy>();
-    [Tooltip("How far above the higher of Start and End the leaps peak. Raise it if an arc clips a platform's corner.")]
-    [SerializeField, Min(0f)] private float arcHeight = 1.5f;
-    [Tooltip("Snap Start to the ground below it. Turn off to have enemies drop in from a point in the air.")]
-    [SerializeField] private bool snapStartToGround = true;
+    [Tooltip("Spawn the enemies when the level starts, lying in wait with their sprites at Start, so a watchful player " +
+             "can spot them and prepare; the trigger then sets off their fly-in. They are dormant and can't be hurt until " +
+             "they land. Off = they only appear at Start when the trigger fires.")]
+    [SerializeField] private bool spawnAtLevelStart = true;
     [Tooltip("For enemies without patrol points: how far to each side of End they patrol, kept on the landing platform. " +
              "0 = stand guard at End.")]
     [SerializeField, Min(0f)] private float defaultPatrolHalfWidth = 3f;
-    [Tooltip("Layers the waypoints snap to. Defaults to \"Environment\" if left empty.")]
+    [Tooltip("Layers End snaps to. Defaults to \"Environment\" if left empty.")]
     [SerializeField] private LayerMask groundLayers;
     [Tooltip("Spawned enemies are parented under this object. Empty = scene root.")]
     [SerializeField] private Transform spawnParent;
 
     private bool triggered;
+    // The enemy spawned for each entry (same index), or null if not spawned (yet).
+    private EnemyBehavior[] spawned;
 
-    /// <summary>Raised when the player sets off the ambush, before the first enemy spawns.</summary>
+    /// <summary>Raised when the player sets off the ambush, before the first enemy launches.</summary>
     public event Action Triggered;
-    /// <summary>Raised for each enemy as it spawns and starts its leap.</summary>
+    /// <summary>Raised for each enemy as it spawns (at level start, or on the trigger with Spawn At Level Start off).</summary>
     public event Action<EnemyBehavior> EnemySpawned;
+    /// <summary>Raised for each enemy as its fly-in starts.</summary>
+    public event Action<EnemyBehavior> EnemyLaunched;
 
     public bool HasTriggered => triggered;
 
@@ -64,11 +75,22 @@ public class EnemyAmbush : MonoBehaviour
 
         if (groundLayers.value == 0) groundLayers = LayerMask.GetMask("Environment");
 
+        spawned = new EnemyBehavior[enemies.Length];
         for (int i = 0; i < enemies.Length; i++)
         {
-            AmbushEnemy entry = enemies[i];
-            if (entry == null || entry.prefab == null || entry.start == null || entry.end == null)
+            if (!IsValid(enemies[i]))
                 Debug.LogError($"{name}: Ambush enemy {i} is missing its prefab, Start or End, and will be skipped.", this);
+        }
+    }
+
+    // In Start, not Awake: by then every platform in the scene is set up, so End can snap to the ground.
+    private void Start()
+    {
+        if (!spawnAtLevelStart) return;
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            if (IsValid(enemies[i])) spawned[i] = Spawn(enemies[i], false);
         }
     }
 
@@ -78,32 +100,79 @@ public class EnemyAmbush : MonoBehaviour
         triggered = true;
         Triggered?.Invoke();
 
-        foreach (AmbushEnemy entry in enemies)
+        for (int i = 0; i < enemies.Length; i++)
         {
-            if (entry == null || entry.prefab == null || entry.start == null || entry.end == null) continue;
+            if (!IsValid(enemies[i])) continue;
 
-            if (entry.delay > 0f) StartCoroutine(SpawnAfter(entry));
-            else Spawn(entry);
+            if (enemies[i].delay > 0f) StartCoroutine(LaunchAfter(i, enemies[i].delay));
+            else Launch(i);
         }
     }
 
-    private IEnumerator SpawnAfter(AmbushEnemy entry)
+    private IEnumerator LaunchAfter(int index, float delay)
     {
-        yield return new WaitForSeconds(entry.delay);
-        Spawn(entry);
+        yield return new WaitForSeconds(delay);
+        Launch(index);
     }
 
-    private void Spawn(AmbushEnemy entry)
+    /// <summary>Sets off the enemy lying in wait for this entry, or spawns it already flying in if there is none.</summary>
+    private void Launch(int index)
     {
-        Vector2 start = GetStart(entry);
-        Vector2 end = EnemyLink.SnapToGround(entry.end.position, groundLayers, out Collider2D endGround);
+        EnemyBehavior enemy = spawned[index];
+        if (enemy != null) enemy.LaunchAmbush();
+        else enemy = spawned[index] = Spawn(enemies[index], true);
 
-        EnemyBehavior enemy = Instantiate(entry.prefab, start, Quaternion.identity, spawnParent);
-        PlaceFeetAt(enemy, start);
+        EnemyLaunched?.Invoke(enemy);
+    }
+
+    private static bool IsValid(AmbushEnemy entry) =>
+        entry != null && entry.prefab != null && entry.start != null && entry.end != null;
+
+    private EnemyBehavior Spawn(AmbushEnemy entry, bool launch)
+    {
+        Vector2 end = EnemyLink.SnapToGround(entry.end.position, groundLayers, out Collider2D endGround);
+        // At the prefab's own depth: where the enemy normally lives (the level's plane).
+        var spawnPosition = new Vector3(end.x, end.y, entry.prefab.transform.position.z);
+
+        EnemyBehavior enemy = Instantiate(entry.prefab, spawnPosition, Quaternion.identity, spawnParent);
+        PlaceFeetAt(enemy, end);
         GetPatrolArea(entry, end, endGround, out float minX, out float maxX);
         enemy.SetPatrolArea(minX, maxX);
-        enemy.BeginAmbush(end, arcHeight);
+        enemy.BeginAmbush(entry.start.position, entry.arcHeight, launch);
         EnemySpawned?.Invoke(enemy);
+        return enemy;
+    }
+
+    /// <summary>
+    /// Point on the arc from one point to the other that peaks arcHeight above the higher one, at progress
+    /// (0 = from, 1 = to). Moves evenly in X and Z and like a thrown object in Y, so it looks like a jump.
+    /// The shape doesn't depend on gravity; only the duration does (GetArcDuration).
+    /// </summary>
+    public static Vector3 GetArcPoint(Vector3 from, Vector3 to, float arcHeight, float progress)
+    {
+        GetArcShape(from, to, arcHeight, out float riseSpeed, out float airTime);
+        float t = airTime * progress;
+        return new Vector3(
+            Mathf.Lerp(from.x, to.x, progress),
+            from.y + riseSpeed * t - 0.5f * t * t,
+            Mathf.Lerp(from.z, to.z, progress));
+    }
+
+    /// <summary>Seconds a jump along that arc takes under the given gravity, so the fly-in feels like the enemy's own jump.</summary>
+    public static float GetArcDuration(Vector3 from, Vector3 to, float arcHeight, float gravity)
+    {
+        if (gravity <= 0f) return 0f;
+        GetArcShape(from, to, arcHeight, out _, out float airTime);
+        // With gravity 1 the flight takes airTime; stronger gravity makes the same arc faster by its square root.
+        return airTime / Mathf.Sqrt(gravity);
+    }
+
+    /// <summary>Rise speed and air time of the arc with gravity 1.</summary>
+    private static void GetArcShape(Vector3 from, Vector3 to, float arcHeight, out float riseSpeed, out float airTime)
+    {
+        float apex = Mathf.Max(from.y, to.y) + Mathf.Max(arcHeight, 0f);
+        riseSpeed = Mathf.Sqrt(2f * (apex - from.y));
+        airTime = riseSpeed + Mathf.Sqrt(2f * (apex - to.y));
     }
 
     /// <summary>
@@ -148,9 +217,6 @@ public class EnemyAmbush : MonoBehaviour
         if (interpolator != null) interpolator.Snap();
     }
 
-    private Vector2 GetStart(AmbushEnemy entry) =>
-        snapStartToGround ? EnemyLink.SnapToGround(entry.start.position, groundLayers, out _) : (Vector2)entry.start.position;
-
     private static bool IsPlayer(Collider2D other)
     {
         return other.CompareTag("Player")
@@ -165,26 +231,31 @@ public class EnemyAmbush : MonoBehaviour
         {
             if (entry == null || entry.start == null || entry.end == null) continue;
 
-            Vector2 start = snapStartToGround
-                ? EnemyLink.SnapToGround(entry.start.position, groundLayers, out _)
-                : (Vector2)entry.start.position;
-            Vector2 end = EnemyLink.SnapToGround(entry.end.position, groundLayers, out Collider2D endGround);
+            Vector3 start = entry.start.position;
+            Vector2 end2D = EnemyLink.SnapToGround(entry.end.position, groundLayers, out Collider2D endGround);
+            float endZ = entry.prefab != null ? entry.prefab.transform.position.z : 0f;
+            var end = new Vector3(end2D.x, end2D.y, endZ);
 
             Gizmos.color = new Color(1f, 0.25f, 0.25f);
             Gizmos.DrawWireSphere(start, 0.2f);
+            Vector3 previous = start;
+            for (int i = 1; i <= ArcSegments; i++)
+            {
+                Vector3 point = GetArcPoint(start, end, entry.arcHeight, (float)i / ArcSegments);
+                Gizmos.DrawLine(previous, point);
+                previous = point;
+            }
+
             Gizmos.color = endGround != null ? Color.cyan : Color.red;
             Gizmos.DrawWireSphere(end, 0.2f);
 
-            Gizmos.color = new Color(1f, 0.25f, 0.25f);
-            EnemyLink.DrawArcGizmo(start, end, true, arcHeight);
-
             // Patrol area after the ambush, drawn just above the landing point (cyan, like EnemyBehavior's).
-            GetPatrolArea(entry, end, endGround, out float minX, out float maxX);
+            GetPatrolArea(entry, end2D, endGround, out float minX, out float maxX);
             Gizmos.color = Color.cyan;
             float y = end.y + 0.1f;
-            Gizmos.DrawLine(new Vector2(minX, y), new Vector2(maxX, y));
-            Gizmos.DrawLine(new Vector2(minX, y - 0.15f), new Vector2(minX, y + 0.15f));
-            Gizmos.DrawLine(new Vector2(maxX, y - 0.15f), new Vector2(maxX, y + 0.15f));
+            Gizmos.DrawLine(new Vector3(minX, y, endZ), new Vector3(maxX, y, endZ));
+            Gizmos.DrawLine(new Vector3(minX, y - 0.15f, endZ), new Vector3(minX, y + 0.15f, endZ));
+            Gizmos.DrawLine(new Vector3(maxX, y - 0.15f, endZ), new Vector3(maxX, y + 0.15f, endZ));
         }
     }
 }

@@ -95,11 +95,10 @@ MonoBehaviour:
   - prefab: {fileID: 0}
     start: {fileID: 0}
     end: {fileID: 0}
+    arcHeight: 1.5
     delay: 0
     patrolPointA: {fileID: 0}
     patrolPointB: {fileID: 0}
-  arcHeight: 1.5
-  snapStartToGround: 0
   defaultPatrolHalfWidth: 3
   groundLayers:
     serializedVersion: 2

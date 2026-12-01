@@ -105204,7 +105204,7 @@ MonoBehaviour:
   boxColliders: 71
   meshColliders: 320
   triggerVolumes: 0
-  buildMilliseconds: 0.2274
+  buildMilliseconds: 0.2595
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
