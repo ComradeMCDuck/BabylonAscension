@@ -194,6 +194,10 @@ public class DebugMenu : MonoBehaviour
 
         foreach (EnemyBehavior enemy in FindObjectsByType<EnemyBehavior>())
         {
+            // Enemies lying in wait for an ambush belong to their EnemyAmbush; a copy would be a normal enemy with
+            // its sprite stuck at the ambush start (and whether they exist yet depends on Start order anyway).
+            if (enemy.IsAmbushing) continue;
+
             GameObject original = enemy.gameObject;
 
             enemySpawns.Add(new EnemySpawn

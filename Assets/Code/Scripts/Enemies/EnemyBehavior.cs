@@ -14,8 +14,8 @@ using UnityEngine;
 /// Adding a ChargeAttack component makes it charge in a straight line instead, getting stunned if it runs into a wall.
 /// Adding an EnemyFlight component (Kilili) makes it take off when the player enters its attack range, fly around the
 /// player shooting from a distance, and fly back to where it took off and land once it has lost them.
-/// An EnemyAmbush can spawn the enemy and start it in the Ambush state (BeginAmbush): an invulnerable leap onto a
-/// landing point, after which it chases the player.
+/// An EnemyAmbush can spawn the enemy on a landing point and start it in the Ambush state (BeginAmbush): while its
+/// visuals fly in from the background it is invulnerable and waits, then it chases the player.
 /// </summary>
 [RequireComponent(typeof(BasicMovementController2D))]
 public class EnemyBehavior : MonoBehaviour
@@ -83,6 +83,9 @@ public class EnemyBehavior : MonoBehaviour
     [Header("Visuals")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private bool spriteFacesRight = true;
+    [Tooltip("What flies in during an ambush (EnemyAmbush). Empty = the child of this object that holds the body sprite " +
+             "(e.g. Appearance).")]
+    [SerializeField] private Transform ambushVisual;
 
     private BasicMovementController2D movement;
     private EnemyAttack attack;
@@ -148,15 +151,24 @@ public class EnemyBehavior : MonoBehaviour
     private float chargeStartX;
     private float chargeGiveUpTime;
 
-    // Ambush leap (see BeginAmbush): where it lands, how high it arcs, and its progress.
-    private Vector2 ambushLanding;
+    // Ambush (see BeginAmbush): the visuals' arc (world space, feet positions), and the flight's timing.
+    private Vector3 ambushVisualStart;
+    private Vector3 ambushVisualEnd;
     private float ambushArcHeight;
+    // False while lying in wait for the ambush to be set off (LaunchAmbush).
     private bool ambushLaunched;
-    private bool ambushLeftGround;
+    // Hidden while lying in wait, so the shadow on the landing spot doesn't give the ambush away.
+    private BlobShadow blobShadow;
+    private bool ambushHidShadow;
     private float ambushStartTime;
+    private float ambushDuration;
+    // The offset currently applied to ambushVisual (its local space), and the local position written with it.
+    private Vector3 visualOffsetLocal;
+    private Vector3 visualOffsetWritten;
+    private bool hasVisualOffset;
 
     public EnemyState CurrentState => currentState;
-    /// <summary>True while leaping in from an ambush: invulnerable, not attacking, not reacting to the player.</summary>
+    /// <summary>True while lying in wait or flying in from an ambush: invulnerable, not attacking, not reacting to the player.</summary>
     public bool IsAmbushing => currentState == EnemyState.Ambush;
     public int FacingDirection => facingDirection;
     /// <summary>True while the enemy stands still before turning around (EntityData.turnDelay).</summary>
@@ -193,6 +205,7 @@ public class EnemyBehavior : MonoBehaviour
         chargeAttack = GetComponent<ChargeAttack>();
         flight = GetComponent<EnemyFlight>();
         selfCollider = GetComponent<Collider2D>();
+        blobShadow = GetComponent<BlobShadow>();
 
         // Reset only fills this in when EnemyBehavior is first added, which may be before the sprite existed.
         if (spriteRenderer == null)
@@ -200,6 +213,14 @@ public class EnemyBehavior : MonoBehaviour
             spriteRenderer = FindBodySprite();
             if (spriteRenderer == null)
                 Debug.LogWarning($"{name}: No SpriteRenderer found for EnemyBehavior, the enemy won't flip.", this);
+        }
+
+        // The direct child the body sprite sits under, so everything visual (sprite, effects) flies in together.
+        if (ambushVisual == null && spriteRenderer != null && spriteRenderer.transform != transform)
+        {
+            Transform visual = spriteRenderer.transform;
+            while (visual.parent != null && visual.parent != transform) visual = visual.parent;
+            if (visual.parent == transform) ambushVisual = visual;
         }
 
         // RequireComponent only adds missing components when EnemyBehavior is added,
@@ -328,24 +349,33 @@ public class EnemyBehavior : MonoBehaviour
     }
 
     /// <summary>
-    /// Starts an ambush leap (called by EnemyAmbush right after spawning the enemy): from where the enemy stands,
-    /// it jumps along the exact arc to landing (feet position), peaking arcHeight above the higher point, like an
-    /// EnemyLink jump. Until it lands it can't be damaged, doesn't attack and ignores the player; afterwards it
-    /// knows where the player is and chases them like a normal enemy.
+    /// Starts an ambush (called by EnemyAmbush right after spawning the enemy on its landing spot). The enemy itself
+    /// (collider, movement) stays where it is; only its visuals fly in along an arc from visualStart (any point in
+    /// 3D, e.g. far back in the background) to its feet, peaking arcHeight above the higher of the two. Nothing
+    /// physical moves, so platforms in between can't get in the way. The flight takes as long as a real jump along
+    /// that arc would with the enemy's gravity. Until the visuals arrive the enemy can't be damaged, doesn't attack
+    /// and ignores the player; afterwards it knows where the player is and chases them like a normal enemy.
+    /// With launch false the enemy lies in wait instead: its visuals stay at visualStart (so a watchful player can
+    /// spot it) and it stays dormant until LaunchAmbush is called.
     /// </summary>
-    public void BeginAmbush(Vector2 landing, float arcHeight)
+    public void BeginAmbush(Vector3 visualStart, float arcHeight, bool launch)
     {
         if (!enabled || enemyData == null) return;
 
-        ambushLanding = landing;
+        ambushVisualStart = visualStart;
+        ambushVisualEnd = new Vector3(selfCollider.bounds.center.x, Feet, transform.position.z);
         ambushArcHeight = Mathf.Max(arcHeight, 0f);
-        ambushLaunched = false;
-        ambushLeftGround = false;
+        ambushLaunched = launch;
         ambushStartTime = Time.time;
+        SetAmbushShadowHidden(!launch);
+        ambushDuration = EnemyAmbush.GetArcDuration(ambushVisualStart, ambushVisualEnd, ambushArcHeight, Gravity);
         hasRoute = false;
 
         if (health != null) health.SetInvulnerable(true);
         SetState(EnemyState.Ambush);
+        Face(ambushVisualEnd.x - ambushVisualStart.x);
+        // Right away, so the first rendered frame already shows the visuals at the start of the arc.
+        UpdateAmbushVisual();
     }
 
     /// <summary>
@@ -360,55 +390,86 @@ public class EnemyBehavior : MonoBehaviour
     }
 
     /// <summary>
-    /// Launches the leap on the first physics step (the controller isn't set up yet when BeginAmbush is called
-    /// straight after Instantiate), then flies with no input and ends on landing, or after LinkTimeout as a backup
-    /// so the enemy can't stay invulnerable forever.
+    /// Starts the fly-in of an enemy lying in wait (BeginAmbush with launch false). Does nothing if it isn't waiting.
     /// </summary>
-    private void RunAmbush()
+    public void LaunchAmbush()
     {
-        int direction = ambushLanding.x >= selfCollider.bounds.center.x ? 1 : -1;
+        if (currentState != EnemyState.Ambush || ambushLaunched) return;
 
-        if (!ambushLaunched)
-        {
-            ambushLaunched = true;
-            ambushStartTime = Time.time;
-
-            var feet = new Vector2(selfCollider.bounds.center.x, Feet);
-            // The motor's ground flag isn't set before its first step, so ask the physics directly. Standing on the
-            // ground costs one step of ground deceleration (see EnemyLink.GetJumpVelocity); in the air it doesn't.
-            bool grounded = GetGroundBelow(selfCollider.bounds, out _) != null;
-            float groundDeceleration = grounded ? enemyData.recoilGroundDeceleration : 0f;
-
-            Vector2 velocity = Gravity > 0f
-                ? EnemyLink.GetJumpVelocity(feet, ambushLanding, ambushArcHeight, Gravity, enemyData.recoilAirDeceleration, groundDeceleration, out _)
-                : Vector2.zero;
-
-            movement.StopHorizontalMomentum();
-            // The arc is aimed at an exact landing spot, so it ignores the recoil speed cap meant for bow recoil.
-            movement.AddImpulse(velocity, true);
-            nextJumpTime = Time.time + enemyData.jumpCooldown;
-
-            Move(0f, 0f);
-            Face(direction);
-            // Leaving the ground is only checked from the next step on: before its first step the motor reports
-            // "not on ground" even when the enemy stands on it, which would end the leap before it starts.
-            return;
-        }
-
-        // No input during the leap: input would steer the momentum toward the run speed.
-        Move(0f, 0f);
-        Face(direction);
-
-        if (currentGround == null) ambushLeftGround = true;
-
-        bool landed = currentGround != null && ambushLeftGround;
-        if (landed || Time.time - ambushStartTime > LinkTimeout) EndAmbush(landed);
+        ambushLaunched = true;
+        ambushStartTime = Time.time;
+        SetAmbushShadowHidden(false);
     }
 
-    private void EndAmbush(bool landed)
+    /// <summary>
+    /// Hides or shows the blob shadow by switching the BlobShadow component (which hides its disc while disabled).
+    /// Only turns it back on if the ambush was what turned it off.
+    /// </summary>
+    private void SetAmbushShadowHidden(bool hidden)
     {
-        // Stop where the leap lands instead of sliding on.
-        if (landed) movement.StopHorizontalMomentum();
+        if (blobShadow == null) return;
+
+        if (hidden && blobShadow.enabled)
+        {
+            blobShadow.enabled = false;
+            ambushHidShadow = true;
+        }
+        else if (!hidden && ambushHidShadow)
+        {
+            blobShadow.enabled = true;
+            ambushHidShadow = false;
+        }
+    }
+
+    /// <summary>The body waits on its landing spot, first until launched, then until the visuals have flown in.</summary>
+    private void RunAmbush()
+    {
+        Move(0f, 0f);
+        if (ambushLaunched && Time.time - ambushStartTime >= ambushDuration) EndAmbush();
+    }
+
+    // Rendered frames: placed after MotionInterpolator (Update) has put the visuals at their normal spot.
+    private void LateUpdate()
+    {
+        if (currentState == EnemyState.Ambush) UpdateAmbushVisual();
+    }
+
+    /// <summary>Offsets the visuals to where they are on the ambush arc right now.</summary>
+    private void UpdateAmbushVisual()
+    {
+        // Lying in wait: hold the visuals at the start of the arc.
+        float progress = !ambushLaunched ? 0f
+            : ambushDuration > 0f ? Mathf.Clamp01((Time.time - ambushStartTime) / ambushDuration) : 1f;
+        Vector3 point = EnemyAmbush.GetArcPoint(ambushVisualStart, ambushVisualEnd, ambushArcHeight, progress);
+        SetVisualOffset(point - ambushVisualEnd);
+    }
+
+    /// <summary>
+    /// Moves the visual root by worldOffset from its normal place. MotionInterpolator may also set the visual root's
+    /// local position every frame (wiping the offset), or not (then the last offset is still there): if the position
+    /// is still exactly what was written last time, the old offset is taken off first, so it never adds up.
+    /// </summary>
+    private void SetVisualOffset(Vector3 worldOffset)
+    {
+        if (ambushVisual == null) return;
+
+        Vector3 current = ambushVisual.localPosition;
+        Vector3 normal = hasVisualOffset && current == visualOffsetWritten ? current - visualOffsetLocal : current;
+
+        Transform parent = ambushVisual.parent;
+        Vector3 local = parent != null ? parent.InverseTransformVector(worldOffset) : worldOffset;
+
+        ambushVisual.localPosition = normal + local;
+        visualOffsetLocal = local;
+        visualOffsetWritten = ambushVisual.localPosition;
+        hasVisualOffset = true;
+    }
+
+    private void EndAmbush()
+    {
+        SetVisualOffset(Vector3.zero);
+        hasVisualOffset = false;
+        SetAmbushShadowHidden(false);
         if (health != null) health.SetInvulnerable(false);
 
         // The ambush is aimed at the player, so the enemy starts out knowing where they are.
@@ -475,7 +536,7 @@ public class EnemyBehavior : MonoBehaviour
                 break;
 
             case EnemyState.Ambush:
-                // Nothing interrupts the leap (no attacks, no take-off); RunAmbush switches to Chase on landing.
+                // Nothing interrupts the fly-in (no attacks, no take-off); RunAmbush switches to Chase when it's done.
                 break;
         }
     }
