@@ -5,6 +5,10 @@ using DYP;
 [RequireComponent(typeof(Animator))]
 public class PlayerAnimatorHelper : MonoBehaviour
 {
+    /// <summary>Full path of the jump state inside the InAir sub-state machine of Anim.controller.</summary>
+    private static readonly int JumpStateHash = Animator.StringToHash("Base Layer.InAir.Jump");
+    private static readonly int IsGroundedHash = Animator.StringToHash("isGrounded");
+
     [Header("References")]
     [SerializeField] private BasicMovementController2D movementController;
     [SerializeField] private Animator animator;
@@ -21,6 +25,18 @@ public class PlayerAnimatorHelper : MonoBehaviour
             Debug.LogError("PlayerAnimatorHelper: No BasicMovementController2D found.", this);
         if (animator == null)
             Debug.LogError("PlayerAnimatorHelper: No Animator found.", this);
+    }
+
+    private void OnEnable()
+    {
+        if (movementController != null)
+            movementController.OnJump += onJump;
+    }
+
+    private void OnDisable()
+    {
+        if (movementController != null)
+            movementController.OnJump -= onJump;
     }
 
     private void Update()
@@ -40,7 +56,22 @@ public class PlayerAnimatorHelper : MonoBehaviour
 
         // Set grounded state directly from the controller
         bool grounded = movementController.IsOnGround();
-        animator.SetBool("isGrounded", grounded);
+        animator.SetBool(IsGroundedHash, grounded);
 
+    }
+
+    /// <summary>
+    /// OnJump fires for every jump (ground, coyote, air, ledge, ladder and wall jump), so the
+    /// jump sprites restart from the first frame each time, even when already in the air.
+    /// The Jump clip doesn't loop, so it holds its last frame until the player lands.
+    /// </summary>
+    private void onJump()
+    {
+        if (animator == null) return;
+
+        // The controller can still report ground contact until its next move; clear it so the
+        // Jump state's "isGrounded" exit doesn't bounce straight back to MoveBlend.
+        animator.SetBool(IsGroundedHash, false);
+        animator.Play(JumpStateHash, 0, 0f);
     }
 }
