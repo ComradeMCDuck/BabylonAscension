@@ -2046,6 +2046,18 @@ PrefabInstance:
       propertyPath: logEvents
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3273473456914555667, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 9021123081683638132, guid: caf3bcff9ee728a4ebf2665a5502993b, type: 3}
+    - target: {fileID: 5327571095836550237, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5327571095836550237, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5381662566538865667, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
       propertyPath: m_Name
       value: MushussuEnemy
@@ -4261,7 +4273,7 @@ MonoBehaviour:
   boxColliders: 17
   meshColliders: 0
   triggerVolumes: 0
-  buildMilliseconds: 0.16
+  buildMilliseconds: 0.0514
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9

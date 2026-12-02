@@ -18,7 +18,7 @@ MonoBehaviour:
   weight: 1
   insideWeight: 5
   requiresGround: 1
-  windup: 0.8
+  windup: 1.5
   recovery: 0.6
   cooldown: 9
   damage: 20

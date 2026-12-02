@@ -171,11 +171,25 @@ public class BossBrain : MonoBehaviour
         SetState(BossState.Repositioning);
     }
 
-    /// <summary>Stuns the boss: it stands still and can't attack. Used by attacks, e.g. a charge into a wall.</summary>
+    /// <summary>
+    /// Stuns the boss: it stands still and can't attack. Used by attacks, e.g. a charge into a wall.
+    /// Takes effect at once: a running attack (also the one calling this) ends straight away, skipping its recovery,
+    /// so the state (and the animation) switches to Stunned on this physics step.
+    /// </summary>
     public void Stun(float seconds)
     {
         if (seconds <= 0f || currentState == BossState.Dead) return;
         stunEndTime = Mathf.Max(stunEndTime, Time.time + seconds);
+
+        if (currentAttack != null)
+        {
+            BossAttack attack = currentAttack;
+            EndCurrentAttack();
+            attack.Cancel();
+        }
+
+        Stop();
+        SetState(BossState.Stunned);
     }
 
     public bool IsStunned => Time.time < stunEndTime;
@@ -218,9 +232,7 @@ public class BossBrain : MonoBehaviour
                 return;
             }
 
-            lastAttack = currentAttack;
-            currentAttack = null;
-            nextAttackTime = Time.time + UnityEngine.Random.Range(bossData.minTimeBetweenAttacks, bossData.maxTimeBetweenAttacks);
+            EndCurrentAttack();
         }
 
         if (IsStunned)
@@ -247,6 +259,14 @@ public class BossBrain : MonoBehaviour
 
         SetState(BossState.Repositioning);
         Reposition(target);
+    }
+
+    /// <summary>Forgets the finished attack and schedules the next one.</summary>
+    private void EndCurrentAttack()
+    {
+        lastAttack = currentAttack;
+        currentAttack = null;
+        nextAttackTime = Time.time + UnityEngine.Random.Range(bossData.minTimeBetweenAttacks, bossData.maxTimeBetweenAttacks);
     }
 
     /// <summary>
