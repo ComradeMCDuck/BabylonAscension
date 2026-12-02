@@ -463,6 +463,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 64
+  alwaysAirborne: 1
+  waypoints: []
+  pingPong: 0
 --- !u!114 &611814771480174827
 MonoBehaviour:
   m_ObjectHideFlags: 0

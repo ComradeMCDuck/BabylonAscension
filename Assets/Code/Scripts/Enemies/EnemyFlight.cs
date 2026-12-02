@@ -11,6 +11,8 @@ using UnityEngine;
 /// - around the player it hovers at a distance from which it can see them, slowly circling over them;
 /// - when it can't see the player it follows the trail of positions where it last saw them;
 /// - it remembers its own flight path, so it can always fly back to where it took off and land there.
+/// With Always Airborne it never lands: it starts flying, patrols along its waypoints (or hovers where it started
+/// when it has none), and after a chase flies back to where the chase began and resumes the patrol.
 /// A small up and down bob (wing flaps) is added on top of every movement. Settings live in EntityData ("Flight").
 /// </summary>
 [RequireComponent(typeof(BasicMovementController2D))]
@@ -39,6 +41,14 @@ public class EnemyFlight : MonoBehaviour
     [Tooltip("Layers the enemy flies around. Defaults to \"Environment\" if left empty.")]
     [SerializeField] private LayerMask obstacleLayers;
 
+    [Header("Always Airborne")]
+    [Tooltip("Never lands and is never affected by gravity: starts flying (rising first if placed on the ground), patrols in the air and stays airborne after chasing.")]
+    [SerializeField] private bool alwaysAirborne;
+    [Tooltip("Points flown between while patrolling, in order (X and Y are used). Speed is flySpeed x patrolSpeedMultiplier, waiting patrolWaitTime at each. Leave empty to hover in place.")]
+    [SerializeField] private Transform[] waypoints;
+    [Tooltip("At the last waypoint, fly back through them in reverse instead of looping back to the first.")]
+    [SerializeField] private bool pingPong;
+
     private enum Phase { Grounded, TakingOff, Flying, Descending }
 
     private readonly List<Vector2> playerTrail = new List<Vector2>();
@@ -59,9 +69,17 @@ public class EnemyFlight : MonoBehaviour
     private Vector2 hoverTarget;
     private int returnTargetIndex = -1;
     private float nextShortcutCheckTime;
+    // Always Airborne patrol: waypoint positions cached in Awake (so they can be children of the enemy).
+    private Vector2[] waypointPositions = new Vector2[0];
+    private int waypointIndex;
+    private int waypointStep = 1;
+    private float waypointWaitEndTime;
+    private bool hasHoverPoint;
+    private Vector2 hoverPoint;
 
     /// <summary>True from takeoff until the enemy has landed again.</summary>
     public bool IsFlying => phase != Phase.Grounded;
+    public bool AlwaysAirborne => alwaysAirborne;
     /// <summary>Where the enemy is currently trying to fly to (for debugging and gizmos).</summary>
     public Vector2 CurrentTarget { get; private set; }
     public Vector2 Velocity => velocity;
@@ -79,6 +97,98 @@ public class EnemyFlight : MonoBehaviour
 
         // Different enemies flap out of sync.
         bobPhaseOffset = Random.value * 10f;
+
+        var positions = new List<Vector2>();
+        if (waypoints != null)
+        {
+            foreach (Transform waypoint in waypoints)
+            {
+                if (waypoint != null) positions.Add(waypoint.position);
+            }
+        }
+        waypointPositions = positions.ToArray();
+    }
+
+    /// <summary>
+    /// Always Airborne: switches the ground controller off for good and starts flying right where the enemy is.
+    /// If the clearance circle doesn't fit there (placed on the ground), it rises first.
+    /// </summary>
+    public void StartAirborne()
+    {
+        if (IsFlying) return;
+
+        TakeOff();
+        if (Physics2D.OverlapCircle(Center, clearanceRadius, obstacleFilter, overlapBuffer) == 0)
+        {
+            phase = Phase.Flying;
+            SetHoverPointIfMissing();
+        }
+    }
+
+    /// <summary>
+    /// One physics step of patrolling in the air (Always Airborne): flies along the waypoints, waiting at each,
+    /// or hovers at the point where it started flying when there are none.
+    /// </summary>
+    public void FlyPatrol(EntityData data)
+    {
+        if (RunTakeoff(data)) return;
+        phase = Phase.Flying;
+        hovering = false;
+        playerTrail.Clear();
+
+        if (waypointPositions.Length == 0)
+        {
+            FlyTo(hoverPoint, data, data.patrolSpeedMultiplier);
+            return;
+        }
+
+        Vector2 target = waypointPositions[waypointIndex];
+        bool waiting = Time.time < waypointWaitEndTime;
+
+        if (!waiting && (target - Center).sqrMagnitude <= ArriveDistance * ArriveDistance)
+        {
+            // Arrived: hover here for patrolWaitTime, then head for the next waypoint.
+            waypointWaitEndTime = Time.time + data.patrolWaitTime;
+            AdvanceWaypoint();
+        }
+
+        // While waiting, keep hovering at the waypoint just reached.
+        Vector2 hoverAt = Time.time < waypointWaitEndTime ? PreviousWaypoint() : waypointPositions[waypointIndex];
+        FlyTo(hoverAt, data, data.patrolSpeedMultiplier);
+    }
+
+    private void AdvanceWaypoint()
+    {
+        int count = waypointPositions.Length;
+        if (count < 2) return;
+
+        if (pingPong)
+        {
+            if (waypointIndex + waypointStep < 0 || waypointIndex + waypointStep >= count) waypointStep = -waypointStep;
+            waypointIndex += waypointStep;
+        }
+        else
+        {
+            waypointIndex = (waypointIndex + 1) % count;
+        }
+    }
+
+    // The waypoint reached last: one step back from the current target.
+    private Vector2 PreviousWaypoint()
+    {
+        int count = waypointPositions.Length;
+        if (count < 2) return waypointPositions[0];
+
+        int previous = pingPong ? waypointIndex - waypointStep : (waypointIndex - 1 + count) % count;
+        return waypointPositions[Mathf.Clamp(previous, 0, count - 1)];
+    }
+
+    private void SetHoverPointIfMissing()
+    {
+        if (hasHoverPoint) return;
+
+        hasHoverPoint = true;
+        hoverPoint = Center;
     }
 
     private Vector2 Center => bodyCollider.bounds.center;
@@ -88,7 +198,18 @@ public class EnemyFlight : MonoBehaviour
     /// </summary>
     public void TakeOff()
     {
-        if (IsFlying) return;
+        if (IsFlying)
+        {
+            // Already airborne (Always Airborne) and starting a chase: remember where it begins, so FlyHome
+            // brings the enemy back there afterwards.
+            if (phase == Phase.Flying)
+            {
+                ownPath.Clear();
+                ownPath.Add(Center);
+                returnTargetIndex = -1;
+            }
+            return;
+        }
 
         movement.InputMovement(Vector2.zero);
         movement.StopHorizontalMomentum();
@@ -170,6 +291,9 @@ public class EnemyFlight : MonoBehaviour
 
             if (returnTargetIndex == 0)
             {
+                // Back where the chase started; an always-airborne enemy goes on patrolling in the air instead of landing.
+                if (alwaysAirborne) return true;
+
                 phase = Phase.Descending;
                 velocity = Vector2.zero;
                 return false;
@@ -207,6 +331,7 @@ public class EnemyFlight : MonoBehaviour
             phase = Phase.Flying;
             ownPath.Clear();
             ownPath.Add(Center);
+            if (alwaysAirborne) SetHoverPointIfMissing();
             return false;
         }
 
@@ -349,7 +474,7 @@ public class EnemyFlight : MonoBehaviour
     /// <summary>
     /// Accelerates toward the target, steering around anything in the way, and moves with collision.
     /// </summary>
-    private void FlyTo(Vector2 target, EntityData data)
+    private void FlyTo(Vector2 target, EntityData data, float speedMultiplier = 1f)
     {
         CurrentTarget = target;
 
@@ -359,7 +484,7 @@ public class EnemyFlight : MonoBehaviour
 
         if (distance > 0.05f)
         {
-            float speed = data.flySpeed * Mathf.Clamp01(distance / SlowDownDistance);
+            float speed = data.flySpeed * speedMultiplier * Mathf.Clamp01(distance / SlowDownDistance);
             float lookAhead = Mathf.Min(distance, clearanceRadius + data.flySpeed * 0.3f);
             desired = Steer(toTarget / distance, lookAhead) * speed;
         }
@@ -476,6 +601,22 @@ public class EnemyFlight : MonoBehaviour
 
         Gizmos.color = new Color(0.3f, 0.8f, 1f);
         Gizmos.DrawWireSphere(center, clearanceRadius);
+
+        // Patrol route (yellow), closed into a loop unless it ping-pongs.
+        if (alwaysAirborne && waypoints != null)
+        {
+            Gizmos.color = Color.yellow;
+            Transform first = null, previous = null;
+            foreach (Transform waypoint in waypoints)
+            {
+                if (waypoint == null) continue;
+                Gizmos.DrawWireSphere(waypoint.position, 0.2f);
+                if (previous != null) Gizmos.DrawLine(previous.position, waypoint.position);
+                if (first == null) first = waypoint;
+                previous = waypoint;
+            }
+            if (!pingPong && first != null && previous != first) Gizmos.DrawLine(previous.position, first.position);
+        }
 
         if (!Application.isPlaying || !IsFlying) return;
 
