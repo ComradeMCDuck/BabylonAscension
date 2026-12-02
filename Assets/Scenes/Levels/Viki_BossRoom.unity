@@ -2042,6 +2042,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1139840952745142987, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+      propertyPath: logEvents
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5381662566538865667, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
       propertyPath: m_Name
       value: MushussuEnemy
@@ -4257,7 +4261,7 @@ MonoBehaviour:
   boxColliders: 17
   meshColliders: 0
   triggerVolumes: 0
-  buildMilliseconds: 0.0388
+  buildMilliseconds: 0.16
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
