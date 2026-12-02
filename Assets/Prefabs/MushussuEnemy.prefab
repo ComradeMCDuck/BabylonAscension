@@ -702,6 +702,7 @@ GameObject:
   - component: {fileID: 8347343785819296506}
   - component: {fileID: 3733485465196266763}
   - component: {fileID: 6496444140915452365}
+  - component: {fileID: 1139840952745142987}
   - component: {fileID: 3846277853801839314}
   - component: {fileID: 495458912495033257}
   - component: {fileID: 6112248519513511930}
@@ -932,6 +933,22 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   spriteFacesRight: 1
   showAttackRanges: 1
+--- !u!114 &1139840952745142987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5381662566538865667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 274a13a53e2ee3d4b8e9d607659da96b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAnimationController
+  animators:
+  - {fileID: 3481096237322398373}
+  - {fileID: 5228856055572406704}
+  logEvents: 0
 --- !u!114 &3846277853801839314
 MonoBehaviour:
   m_ObjectHideFlags: 0
