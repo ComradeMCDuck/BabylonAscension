@@ -66,6 +66,8 @@ public class EnemyBehavior : MonoBehaviour
     private const float JumpAttackRecheckInterval = 0.25f;
     // If the enemy hasn't left the ground this long after pressing jump, the leap is given up.
     private const float LeapTakeoffTimeout = 0.3f;
+    // A hovering flyer only turns around when it really moves sideways, so the bob and small corrections don't flip it.
+    private const float FlyFacingSpeed = 0.3f;
 
     [SerializeField] private EntityData enemyData;
 
@@ -281,6 +283,9 @@ public class EnemyBehavior : MonoBehaviour
             patrolMaxX = Mathf.Max(patrolPointA.position.x, patrolPointB.position.x);
         }
 
+        // Flyers that never land start in the air. One spawned by an ambush takes off when its fly-in ends instead.
+        if (flight != null && flight.AlwaysAirborne && currentState != EnemyState.Ambush) flight.StartAirborne();
+
         // The tag can also be on the player's child objects, so look for the 2D collider upwards.
         var player = GameObject.FindGameObjectWithTag("Player");
         playerCollider = player != null ? player.GetComponentInParent<Collider2D>() : null;
@@ -319,7 +324,8 @@ public class EnemyBehavior : MonoBehaviour
         switch (currentState)
         {
             case EnemyState.Patrol:
-                Patrol();
+                if (flight != null && flight.IsFlying) FlyPatrol();
+                else Patrol();
                 break;
             case EnemyState.Chase:
                 Chase();
@@ -491,7 +497,8 @@ public class EnemyBehavior : MonoBehaviour
         switch (currentState)
         {
             case EnemyState.Patrol:
-                if (canSeePlayer) SetState(EnemyState.Chase);
+                // An always-airborne flyer goes straight into flight; walking Chase would run for one step otherwise.
+                if (canSeePlayer && !TryTakeOff(canSeePlayer, distanceToPlayer)) SetState(EnemyState.Chase);
                 break;
 
             case EnemyState.Chase:
@@ -543,10 +550,12 @@ public class EnemyBehavior : MonoBehaviour
 
     /// <summary>
     /// Enemies with an EnemyFlight component take off as soon as they see the player inside their attack range.
+    /// Always-airborne flyers never chase on foot, so they fly whenever a chase starts (also after being hit unseen).
     /// </summary>
     private bool TryTakeOff(bool canSeePlayer, float distanceToPlayer)
     {
-        if (flight == null || !canSeePlayer || distanceToPlayer > enemyData.attackRange) return false;
+        if (flight == null) return false;
+        if (!flight.AlwaysAirborne && (!canSeePlayer || distanceToPlayer > enemyData.attackRange)) return false;
 
         // Flying replaces the ground route.
         hasRoute = false;
@@ -567,6 +576,13 @@ public class EnemyBehavior : MonoBehaviour
         if (attack == null || !canSeePlayer) return;
         if (Physics2D.Distance(selfCollider, playerCollider).distance <= enemyData.attackRange)
             attack.TryAttack(getLastKnownPlayerPosition, enemyData);
+    }
+
+    /// <summary>Patrols in the air (always-airborne flyers): along the flight waypoints, or hovering in place.</summary>
+    private void FlyPatrol()
+    {
+        flight.FlyPatrol(enemyData);
+        if (Mathf.Abs(flight.Velocity.x) > FlyFacingSpeed) Face(flight.Velocity.x);
     }
 
     private void FlyHome()
