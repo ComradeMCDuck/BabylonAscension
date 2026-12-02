@@ -73,6 +73,9 @@ public class BossBrain : MonoBehaviour
     public Collider2D SelfCollider => selfCollider;
     public Collider2D PlayerCollider => playerCollider;
     public SpriteRenderer MainSprite => spriteRenderer;
+    /// tomas
+    Animator animator;
+
     /// <summary>Speed for a full movement input, to turn a speed in m/s into controller input.</summary>
     public float MoveSpeed => movement != null ? Mathf.Max(movement.MoveSpeed, 0.01f) : 1f;
 
@@ -168,6 +171,7 @@ public class BossBrain : MonoBehaviour
         FacePlayer();
         nextAttackTime = Time.time + bossData.firstAttackDelay;
         SetState(BossState.Repositioning);
+        animator.SetTrigger("BeginFight");
     }
 
     /// <summary>Stuns the boss: it stands still and can't attack. Used by attacks, e.g. a charge into a wall.</summary>
