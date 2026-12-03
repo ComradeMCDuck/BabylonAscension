@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Settings every boss attack has: when the brain may pick it (range, height, weight), its timing and its damage.
 /// Each attack type derives its own asset from this with its extra settings. The same asset type with different
-/// numbers gives a variation of the attack (e.g. a longer, slower tail whip for a bigger boss), so new bosses can
+/// numbers gives a variation of the attack (e.g. a longer, slower flamethrow for a bigger boss), so new bosses can
 /// reuse the existing attacks instead of starting from scratch.
 /// </summary>
 public abstract class BossAttackData : ScriptableObject

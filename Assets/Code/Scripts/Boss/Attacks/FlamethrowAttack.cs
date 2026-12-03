@@ -2,13 +2,13 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Mid range attack: the tail lashes out along the ground in the direction the boss faces, then pulls back.
-/// The player has to jump over it. Damages the player at most once per whip.
+/// Mid range attack: a jet of flame shoots out along the ground in the direction the boss faces, then pulls back.
+/// The player has to jump over it. Damages the player at most once per flamethrow.
 /// Setup: a child of the boss with a BoxCollider2D and a DamageHitbox (optionally a 1x1 unit debug sprite).
 /// The script sizes it through its scale, so the BoxCollider2D is reset to size 1x1 with no offset.
 /// Keep it out of the Visual Root, because it positions itself.
 /// </summary>
-public class TailWhipAttack : BossAttack<TailWhipData>
+public class FlamethrowAttack : BossAttack<FlamethrowData>
 {
     [Tooltip("Hitbox on a child of the boss with a BoxCollider2D. Sized and placed by this script.")]
     [SerializeField] private DamageHitbox hitbox;
@@ -19,7 +19,7 @@ public class TailWhipAttack : BossAttack<TailWhipData>
 
         if (hitbox == null)
         {
-            Debug.LogError($"{name}: TailWhipAttack needs a Hitbox assigned. Disabling.", this);
+            Debug.LogError($"{name}: FlamethrowAttack needs a Hitbox assigned. Disabling.", this);
             enabled = false;
             return;
         }
@@ -32,7 +32,7 @@ public class TailWhipAttack : BossAttack<TailWhipData>
         }
         else
         {
-            Debug.LogWarning($"{name}: The tail whip hitbox should use a BoxCollider2D, so it can be stretched along the ground.", this);
+            Debug.LogWarning($"{name}: The flamethrow hitbox should use a BoxCollider2D, so it can be stretched along the ground.", this);
         }
     }
 
@@ -42,7 +42,7 @@ public class TailWhipAttack : BossAttack<TailWhipData>
         SetLength(0f, facing);
         hitbox.Activate(data.damage, data.knockback, default);
 
-        // Lash out fast (ease out), hold, then pull back.
+        // Shoot out fast (ease out), hold, then pull back.
         yield return Animate(data.extendTime, t => 1f - (1f - t) * (1f - t), facing);
         yield return Animate(data.holdTime, _ => 1f, facing);
         yield return Animate(data.retractTime, t => 1f - t * t, facing);
@@ -60,7 +60,7 @@ public class TailWhipAttack : BossAttack<TailWhipData>
         }
     }
 
-    /// <summary>Stretches the hitbox from the tail's start to length in front of it.</summary>
+    /// <summary>Stretches the hitbox from the flame's start to length in front of it.</summary>
     private void SetLength(float length, int facing)
     {
         Bounds body = Boss.SelfCollider.bounds;

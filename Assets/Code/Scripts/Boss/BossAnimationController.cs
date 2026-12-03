@@ -23,7 +23,7 @@ using UnityEngine;
 ///     Trigger Stunned      the boss got stunned
 ///     Trigger Die          the boss died
 ///     Trigger AttackEnd    any attack finished
-///   Per attack, named after the attack (Bite, TailWhip, Slash, Charge, BlazingRoar):
+///   Per attack, named after the attack (Bite, Flamethrow, Slash, Charge, BlazingRoar):
 ///     Trigger Bite          windup starts (the telegraph; usually the start of the attack animation)
 ///     Trigger BiteActive    the attack itself starts (hitbox out)
 ///     Trigger BiteRecovery  the attack is over, the boss is recovering
@@ -164,7 +164,7 @@ public class BossAnimationController : MonoBehaviour
         if (brain.CurrentState != BossBrain.BossState.Dead) Trigger("Hit");
     }
 
-    /// <summary>"BossSlashAttack" -> "Slash", "TailWhipAttack" -> "TailWhip".</summary>
+    /// <summary>"BossSlashAttack" -> "Slash", "FlamethrowAttack" -> "Flamethrow".</summary>
     private static string GetAttackName(BossAttack attack)
     {
         string typeName = attack.GetType().Name;

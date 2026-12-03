@@ -24,7 +24,7 @@ MonoBehaviour:
   damage: 20
   knockback: 10
   roarOriginOffset: {x: 0, y: 1}
-  roarRadius: 8
+  roarRadius: 12
   roarExpandTime: 0.35
   pushForce: 14
   pushUpForce: 6

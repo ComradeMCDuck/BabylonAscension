@@ -10,22 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 321fc84e3412e934094a5990729d1a5b, type: 3}
-  m_Name: TailWhipData
-  m_EditorClassIdentifier: Assembly-CSharp::TailWhipData
+  m_Name: FlamethrowData
+  m_EditorClassIdentifier: Assembly-CSharp::FlamethrowData
   minRange: 2
-  maxRange: 6
-  maxHeightDifference: 1
+  maxRange: 15
+  maxHeightDifference: 5
   weight: 1
   insideWeight: 0
   requiresGround: 1
   windup: 0.55
   recovery: 0.4
   cooldown: 3
-  damage: 25
+  damage: 5
+  knockback: 10
   startOffset: 0
-  reach: 7
-  heightAboveFeet: 0.75
-  thickness: 1.5
+  reach: 20
+  heightAboveFeet: 1.5
+  thickness: 3
   extendTime: 0.18
-  holdTime: 0.15
+  holdTime: 2
   retractTime: 0.35
