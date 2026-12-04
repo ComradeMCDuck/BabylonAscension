@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BiteData
   minRange: 2
   maxRange: 8
-  maxHeightDifference: 2.5
+  maxHeightDifference: 10
   weight: 1
   insideWeight: 0
   requiresGround: 1
-  windup: 0.5
-  recovery: 0.5
+  windup: 1.5
+  recovery: 1.15
   cooldown: 3
   damage: 30
   knockback: 10
-  startOffset: {x: 3, y: 6.5}
+  startOffset: {x: 5, y: 5}
   endOffset: {x: 4.5, y: 0.4}
   aimAtPlayer: 1
   maxReach: 8
   aimOvershoot: 1
-  minAimAngle: -70
-  maxAimAngle: 30
+  minAimAngle: -60
+  maxAimAngle: 125
   extendTime: 0.2
   holdTime: 0.25
   retractTime: 0.4

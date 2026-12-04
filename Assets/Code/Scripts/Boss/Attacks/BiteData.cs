@@ -12,15 +12,15 @@ public class BiteData : BossAttackData
     public Vector2 startOffset = new Vector2(1f, 2.5f);
     [Tooltip("Where the head ends up when the neck is fully stretched, relative to the boss's feet when facing right. With Aim At Player this is only used when there is no player.")]
     public Vector2 endOffset = new Vector2(4.5f, 0.4f);
-    [Tooltip("Bite toward where the player was when the windup started, instead of the fixed End Offset.")]
+    [Tooltip("Bite toward where the player is when the windup ends, instead of the fixed End Offset.")]
     public bool aimAtPlayer = true;
     [Tooltip("With Aim At Player: the longest the neck can stretch from the start point. A player further away is bitten short, so they can dash back out of reach.")]
     [Min(0.1f)] public float maxReach = 4.5f;
     [Tooltip("With Aim At Player: how far past the player's position the head aims, along the bite, so it doesn't stop just at their center.")]
     [Min(0f)] public float aimOvershoot = 0.3f;
     [Tooltip("With Aim At Player: the steepest the bite can go, in degrees below (negative) or above (positive) horizontal. Keeps it from biting straight down into the boss's own feet or straight up.")]
-    [Range(-90f, 0f)] public float minAimAngle = -70f;
-    [Range(0f, 90f)] public float maxAimAngle = 30f;
+    [Range(-180f, 0f)] public float minAimAngle = -70f;
+    [Range(0f, 180f)] public float maxAimAngle = 30f;
 
     [Header("Timing")]
     [Tooltip("Seconds the neck takes to stretch out.")]

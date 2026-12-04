@@ -53,6 +53,7 @@ public abstract class BossAttack : MonoBehaviour
     private static readonly WaitForFixedUpdate s_WaitForFixedUpdate = new WaitForFixedUpdate();
 
     private float nextReadyTime;
+    private float recoveryStartTime;
 
     /// <summary>The attack's settings asset.</summary>
     public abstract BossAttackData BaseData { get; }
@@ -153,10 +154,23 @@ public abstract class BossAttack : MonoBehaviour
         Cleanup();
         StartCooldown();
 
-        SetPhase(BossAttackPhase.Recovery);
-        yield return WaitFixed(BaseData.recovery);
+        // Perform may have started the recovery early (BeginRecovery); then only the rest of it is left to wait.
+        if (Phase != BossAttackPhase.Recovery) BeginRecovery();
+        yield return WaitFixed(BaseData.recovery - (Time.time - recoveryStartTime));
 
         Finish();
+    }
+
+    /// <summary>
+    /// Starts the Recovery phase while Perform is still running, for attacks whose follow-through belongs to the
+    /// recovery (e.g. the bite pulling its head back). The recovery time counts from here; when Perform ends later
+    /// than that, the boss moves again as soon as it ends.
+    /// </summary>
+    protected void BeginRecovery()
+    {
+        if (Phase != BossAttackPhase.Active) return;
+        recoveryStartTime = Time.time;
+        SetPhase(BossAttackPhase.Recovery);
     }
 
     /// <summary>

@@ -487,8 +487,8 @@ public class BossBrain : MonoBehaviour
     private const int RangeGizmoCornerSegments = 12;
 
     /// <summary>
-    /// One outline per distinct Min/Max Range pair, shortest first, so attacks sharing a range (e.g. bite and tail
-    /// whip) share a label instead of drawing on top of each other.
+    /// One outline per distinct Min/Max Range pair, shortest first, so attacks sharing a range (e.g. bite and
+    /// flamethrow) share a label instead of drawing on top of each other.
     /// </summary>
     private void DrawAttackRanges(Bounds body)
     {

@@ -7,7 +7,7 @@ public enum DamageKind
 {
     /// <summary>Anything else: hazards, area attacks like the boss roar.</summary>
     Other,
-    /// <summary>Hitbox attacks: slashes, bites, tail whips, charges.</summary>
+    /// <summary>Hitbox attacks: slashes, bites, flamethrows, charges.</summary>
     Melee,
     /// <summary>Arrows and other ArrowProjectile shots, including their explosions.</summary>
     Projectile,

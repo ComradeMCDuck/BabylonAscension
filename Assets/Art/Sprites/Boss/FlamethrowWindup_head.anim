@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Flamethrow
+  m_Name: FlamethrowWindup_head
   serializedVersion: 8
   m_Legacy: 0
   m_Compressed: 0
@@ -21,21 +21,13 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -1556115357, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - time: 0.5416667
-      value: {fileID: 1293028694, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - time: 1.0416666
-      value: {fileID: -1796643477, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - time: 1.4166666
-      value: {fileID: 1906228530, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - time: 1.9583334
-      value: {fileID: 2091441744, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
+      value: {fileID: 706999468, guid: b119b51601091c8459a85fa26eb33cf9, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
-  m_SampleRate: 24
+  m_SampleRate: 4
   m_WrapMode: 0
   m_Bounds:
     m_Center: {x: 0, y: 0, z: 0}
@@ -53,17 +45,13 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: -1556115357, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - {fileID: 1293028694, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - {fileID: -1796643477, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - {fileID: 1906228530, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
-    - {fileID: 2091441744, guid: b8282f37b303da34492cb0ab7b98063f, type: 3}
+    - {fileID: 706999468, guid: b119b51601091c8459a85fa26eb33cf9, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 2
+    m_StopTime: 0.25
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
