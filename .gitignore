@@ -129,3 +129,5 @@ InitTestScene*.unity*
 # If the source bank files are kept outside of the StreamingAssets folder then these can be ignored.
 # Log files can be ignored.
 fmod_editor.log
+Assets/Art/Materials/Plants.mat
+Assets/Art/Materials/Plants.mat.meta
