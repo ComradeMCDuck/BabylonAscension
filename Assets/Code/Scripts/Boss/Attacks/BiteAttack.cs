@@ -23,6 +23,8 @@ public class BiteAttack : BossAttack<BiteData>
     [SerializeField] private bool headSpriteFacesRight = true;
     [Tooltip("Between bites, keep the head at the start point on the side the boss faces, so it follows when the boss turns around.")]
     [SerializeField] private bool restHeadAtStart = true;
+    [Tooltip("Optional: an empty object under the Visual Root (e.g. a child of the animated body sprite, like the Neck Base). Between bites the whole head (hitbox, sprite and neck attach point) sits on it, so animating this object moves the head. The bite also starts from it. Empty = BiteData's Start Offset.")]
+    [SerializeField] private Transform headRest;
 
     private float headScaleX = 1f;
     // True while Perform places the head (snap out, hold, pull back); otherwise FixedUpdate rests it at the start point.
@@ -51,9 +53,26 @@ public class BiteAttack : BossAttack<BiteData>
         // Only while biting does Perform place the head itself. In the windup the head must keep following
         // the body, because the brain turns the boss toward the player right as the attack begins (e.g. after a
         // charge stun with the player behind it); otherwise the head would wait on the old side until the bite.
-        if (restHeadAtStart && !biting)
-            SetHead(FromFeet(data.startOffset), FromFeet(data.startOffset));
+        RestHead();
     }
+
+    // Again after the Animator has run this frame, so an animated Head Rest moves the head smoothly and without a
+    // frame of lag. BossNeck runs after this (DefaultExecutionOrder), so the neck sees the head where it ends up.
+    private void LateUpdate()
+    {
+        if (headHitbox == null || Boss == null) return;
+        RestHead();
+    }
+
+    private void RestHead()
+    {
+        if (!restHeadAtStart || biting) return;
+        Vector2 rest = RestPoint;
+        SetHead(rest, rest);
+    }
+
+    /// <summary>Where the head waits between bites and where a bite starts: the Head Rest, or Start Offset.</summary>
+    private Vector2 RestPoint => headRest != null ? (Vector2)headRest.position : FromFeet(data.startOffset);
 
     /// <summary>
     /// Mirrors the head object (sprite, debug sprite and collider) toward the boss's facing. A circle collider is
@@ -72,7 +91,7 @@ public class BiteAttack : BossAttack<BiteData>
     {
         // Fixed when the bite starts, so moving the boss (e.g. knockback) can't drag the head around.
         // The player is measured now, after the windup, not when the attack was picked (target.PlayerCenter).
-        Vector2 start = FromFeet(data.startOffset);
+        Vector2 start = RestPoint;
         Vector2 playerCenter = Boss.PlayerCollider != null ? (Vector2)Boss.PlayerCollider.bounds.center : target.PlayerCenter;
         Vector2 end = data.aimAtPlayer ? GetAimedEnd(start, playerCenter) : FromFeet(data.endOffset);
 
@@ -158,7 +177,7 @@ public class BiteAttack : BossAttack<BiteData>
     {
         if (data == null || !TryGetGizmoFrame(out Vector2 feet, out int facing)) return;
 
-        Vector2 start = FromFeet(data.startOffset, feet, facing);
+        Vector2 start = headRest != null ? (Vector2)headRest.position : FromFeet(data.startOffset, feet, facing);
         Vector2 end = FromFeet(data.endOffset, feet, facing);
 
         Gizmos.color = new Color(1f, 0.4f, 0f);

@@ -16,6 +16,8 @@ using UnityEngine;
 /// Runs in edit mode too, placing just the original joints, so moving the head in the prefab shows the neck.
 /// </summary>
 [ExecuteAlways]
+// After BiteAttack's LateUpdate, which puts the head on its (possibly animated) Head Rest.
+[DefaultExecutionOrder(100)]
 public class BossNeck : MonoBehaviour
 {
     /// <summary>Which end of the neck the joints are lined up from.</summary>
