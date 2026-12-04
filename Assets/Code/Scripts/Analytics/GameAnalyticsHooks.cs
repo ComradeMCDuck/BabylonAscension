@@ -4,13 +4,13 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Connects the game's existing events to GameAnalytics, so gameplay scripts never call analytics themselves.
-/// Logs: level_start, level_complete, player_death, enemy_killed, arrow_fired, shop_purchase, upgrade_toggled,
+/// Logs: level_start, level_complete, player_death, enemy_killed, arrow_fired, shop_purchase,
 /// boss_fight_start, boss_won
 /// (schema in docs/HANDOFF_balance_analytics.md; keep the names stable, students query them in BigQuery).
 ///
 /// Scene objects (Health, BossEncounter, BowCombat) are found and subscribed every time a scene loads. They are
 /// destroyed with their scene, so nothing has to be unsubscribed. The static events (LevelExit.Used,
-/// AltarShopButton.Purchased, UpgradePickButton.Toggled, EnemyHealth.Killed) are subscribed once at boot and live as long as the game does.
+/// AltarShopButton.Purchased, EnemyHealth.Killed) are subscribed once at boot and live as long as the game does.
 /// </summary>
 public static class GameAnalyticsHooks
 {
@@ -39,8 +39,6 @@ public static class GameAnalyticsHooks
         LevelExit.Used += OnLevelExitUsed;
         AltarShopButton.Purchased -= OnPurchased;
         AltarShopButton.Purchased += OnPurchased;
-        UpgradePickButton.Toggled -= OnUpgradeToggled;
-        UpgradePickButton.Toggled += OnUpgradeToggled;
         EnemyHealth.Killed -= OnEnemyKilled;
         EnemyHealth.Killed += OnEnemyKilled;
     }
@@ -114,25 +112,16 @@ public static class GameAnalyticsHooks
         GameAnalytics.Log("shop_purchase", ("level", CurrentLevel()), ("kind", kind), ("item", item), ("cost", cost));
     }
 
-    private static void OnUpgradeToggled(string item, string result, int activeCount)
-    {
-        GameAnalytics.Log("upgrade_toggled",
-            ("level", CurrentLevel()),
-            ("item", item),
-            ("result", result),
-            ("active_count", activeCount),
-            ("active_upgrades", ActiveUpgrades()));
-    }
-
     /// <summary>
-    /// The active upgrades' asset names, sorted and comma-separated (e.g. "QuickDraw,Vitality"), or "" for none.
+    /// The owned upgrades' asset names, sorted and comma-separated (e.g. "QuickDraw,Vitality"), or "" for none.
+    /// Every bought upgrade is always on, so these are the active ones; the parameter keeps its old name for BigQuery.
     /// Sorted so the same loadout is always the same string and groups together in BigQuery.
     /// </summary>
     private static string ActiveUpgrades()
     {
         if (bow == null) return "";
         upgradeNames.Clear();
-        foreach (BowUpgrade upgrade in bow.Upgrades.Active)
+        foreach (BowUpgrade upgrade in bow.Upgrades.Owned)
             if (upgrade != null) upgradeNames.Add(upgrade.name);
         upgradeNames.Sort(System.StringComparer.Ordinal);
         return string.Join(",", upgradeNames);

@@ -31,10 +31,6 @@ public class BowCombat : MonoBehaviour
     [Tooltip("Hits on enemies with the basic arrow needed to get one special charge back.")]
     [SerializeField, Min(1)] private int basicHitsPerCharge = 1;
 
-    [Header("Upgrades")]
-    [Tooltip("How many bought altar upgrades can be active at once. The player switches them on and off at an altar.")]
-    [SerializeField, Min(0)] private int maxActiveUpgrades = 3;
-
     [Header("Charge")]
     [Tooltip("Seconds of holding needed to reach full charge.")]
     [SerializeField] private float maxChargeTime = 1.2f;
@@ -162,8 +158,6 @@ public class BowCombat : MonoBehaviour
     {
         if (movementController == null)
             movementController = GetComponentInParent<BasicMovementController2D>();
-
-        upgrades.MaxActive = maxActiveUpgrades;
 
         // For the low-health damage upgrade. Health sits on another object of the player.
         Transform character = movementController != null ? movementController.transform : transform;
