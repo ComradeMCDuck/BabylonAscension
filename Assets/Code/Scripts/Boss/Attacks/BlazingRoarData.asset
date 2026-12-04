@@ -21,7 +21,7 @@ MonoBehaviour:
   windup: 1.5
   recovery: 0.6
   cooldown: 9
-  damage: 20
+  damage: 0
   knockback: 10
   roarOriginOffset: {x: 0, y: 1}
   roarRadius: 12
