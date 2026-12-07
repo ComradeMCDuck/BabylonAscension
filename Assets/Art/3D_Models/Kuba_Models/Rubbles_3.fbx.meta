@@ -8,7 +8,11 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Rubbles
+<<<<<<< Updated upstream
     second: {fileID: 2100000, guid: b848e76146aff5342ab8ef9d3a2b9ece, type: 2}
+=======
+    second: {fileID: 2100000, guid: d0163bbc96697354d89edfcee6e71a90, type: 2}
+>>>>>>> Stashed changes
   materials:
     materialImportMode: 2
     materialName: 0
