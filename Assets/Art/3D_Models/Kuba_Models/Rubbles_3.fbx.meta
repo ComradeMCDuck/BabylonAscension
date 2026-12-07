@@ -3,12 +3,7 @@ guid: 24795fe64af7d754c80051bef7b58739
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Rubbles
-    second: {fileID: 2100000, guid: b848e76146aff5342ab8ef9d3a2b9ece, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
