@@ -3,7 +3,12 @@ guid: c522d5fe21a9e4c40a503403b6b4545c
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Checker_Arches
+    second: {fileID: 2100000, guid: d73a96449f0d9a947ac8e0299db19306, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
