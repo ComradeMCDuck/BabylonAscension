@@ -3,12 +3,7 @@ guid: b2c916cbefb964a47b2f1b39346b8937
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Floor.002
-    second: {fileID: 2100000, guid: f5ab10e0bdee7be4797f115506c35cca, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
