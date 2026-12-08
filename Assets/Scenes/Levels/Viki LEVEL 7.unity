@@ -14586,12 +14586,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000001}
     - target: {fileID: 202055515897592560, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
+      propertyPath: depthOffset
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 202055515897592560, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
       propertyPath: showInSceneView
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 202055515897592560, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
       propertyPath: onlyWhenOccluded
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 202055515897592560, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
+      propertyPath: occlusionProbeRadius
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 3035681443252321365, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -30044,7 +30052,7 @@ MonoBehaviour:
   boxColliders: 107
   meshColliders: 7
   triggerVolumes: 0
-  buildMilliseconds: 0.1948
+  buildMilliseconds: 0.1817
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
