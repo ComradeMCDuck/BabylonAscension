@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 422502719920975187}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -1.53, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2290205012450839202, guid: 738d78d4b16633a46beed22f000fa8ca, type: 3}
+  m_Sprite: {fileID: -1161174672091609911, guid: 5879b3e16b2b2ff4781a3e3be56f2ee7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -846,6 +846,7 @@ MonoBehaviour:
   idleThreshold: 0.1
   chargeAttack: {fileID: 7825818485458410642}
   chargingParameter: Charging
+  stunnedParameter: Stunned
 --- !u!114 &4953655553050175690
 MonoBehaviour:
   m_ObjectHideFlags: 0

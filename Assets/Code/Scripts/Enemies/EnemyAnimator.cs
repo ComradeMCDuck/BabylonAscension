@@ -27,10 +27,15 @@ public class EnemyAnimator : MonoBehaviour
     [SerializeField] private ChargeAttack chargeAttack;
     [Tooltip("Bool parameter that is true during the charge attack's windup. Leave the Charge state by exit time.")]
     [SerializeField] private string chargingParameter = "Charging";
+    [Tooltip("Bool parameter that is true while the enemy is stunned.")]
+    [SerializeField] private string stunnedParameter = "Stunned";
 
     private int moveXHash;
     private int chargingHash;
     private bool driveCharging;
+
+    private int stunnedHash;
+    private bool driveStunned;
 
     private void Awake()
     {
@@ -60,6 +65,15 @@ public class EnemyAnimator : MonoBehaviour
             if (!driveCharging)
                 Debug.LogWarning($"{name}: has a ChargeAttack but the Animator has no bool parameter \"{chargingParameter}\"; the charge plays the movement animation.", this);
         }
+
+        if (chargeAttack != null)
+        {
+            stunnedHash = Animator.StringToHash(stunnedParameter);
+            driveStunned = HasParameter(stunnedHash, AnimatorControllerParameterType.Bool);
+
+            if (!driveStunned)
+                Debug.LogWarning($"{name}: has a ChargeAttack but the Animator has no bool parameter \"{stunnedParameter}\".", this);
+        }
     }
 
     private void Update()
@@ -79,6 +93,7 @@ public class EnemyAnimator : MonoBehaviour
         // Windup only: the Animator plays the charge clip once and returns to Movement on its own (exit time),
         // so the run itself shows the walk. Kept false afterwards so it doesn't re-enter the Charge state.
         if (driveCharging) animator.SetBool(chargingHash, chargeAttack.IsActive && !chargeAttack.WindupFinished);
+        if (driveStunned) animator.SetBool(stunnedHash, chargeAttack.IsStunned);
     }
 
     private bool HasParameter(int hash, AnimatorControllerParameterType type)
