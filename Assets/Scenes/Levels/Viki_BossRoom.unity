@@ -3016,6 +3016,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7664295490018543239, guid: 4e02000dfd38452469726c943b859026, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.078
+      objectReference: {fileID: 0}
     - target: {fileID: 8824978788996705367, guid: 4e02000dfd38452469726c943b859026, type: 3}
       propertyPath: m_Name
       value: Adventurer
@@ -4722,7 +4726,7 @@ MonoBehaviour:
   boxColliders: 17
   meshColliders: 0
   triggerVolumes: 0
-  buildMilliseconds: 0.037
+  buildMilliseconds: 0.0263
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
