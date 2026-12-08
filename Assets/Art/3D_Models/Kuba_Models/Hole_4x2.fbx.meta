@@ -3,7 +3,17 @@ guid: fb1095a155efa174fab4b2a0b1caa9b8
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wall_Inside
+    second: {fileID: 2100000, guid: 9a56d6265475e334787a4f9a0df65f02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walls
+    second: {fileID: 2100000, guid: f1fb1b1fa11c3d94788059db3dff4ae0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
