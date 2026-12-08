@@ -606,7 +606,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossBreakablePlatform
   platformCollider: {fileID: 0}
   standTimeToMark: 5
-  leaveResetDelay: 0.5
   footTolerance: 0.1
   boss: {fileID: 1128688607}
   breakOnHitboxTouch: 1
@@ -2359,6 +2358,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.7278912
       objectReference: {fileID: 0}
+    - target: {fileID: 3895618144345249408, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4957072661728806130, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.75
@@ -2456,7 +2459,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 69664845}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 8941466982809234197, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+    - {fileID: 5352446314769879458, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+    - {fileID: 472392633180505155, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+    - {fileID: 3781576375266428510, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
+    - {fileID: 75551606330184479, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 5327571095836550237, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
       insertIndex: -1
@@ -2468,17 +2476,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6496444140915452365, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
   m_PrefabInstance: {fileID: 1128688606}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1128688608}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3e863c17777c7d43a8f2e4c0c0e3eff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossBrain
---- !u!1 &1128688608 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5381662566538865667, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
-  m_PrefabInstance: {fileID: 1128688606}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1147495797 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5327571095836550237, guid: 9a8f7fe76f8688447bafd3e7ff14331a, type: 3}
@@ -3826,7 +3829,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossBreakablePlatform
   platformCollider: {fileID: 0}
   standTimeToMark: 5
-  leaveResetDelay: 0.5
   footTolerance: 0.1
   boss: {fileID: 1128688607}
   breakOnHitboxTouch: 1
@@ -4562,7 +4564,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1738592889
 Transform:
   m_ObjectHideFlags: 0
@@ -4720,7 +4722,7 @@ MonoBehaviour:
   boxColliders: 17
   meshColliders: 0
   triggerVolumes: 0
-  buildMilliseconds: 0.0261
+  buildMilliseconds: 0.037
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
@@ -5262,10 +5264,36 @@ MonoBehaviour:
   boss: {fileID: 1128688607}
   startTrigger: {fileID: 0}
   startWhenBossDamaged: 0
-  activeDuringFight:
-  - {fileID: 1738592888}
-  - {fileID: 1128688608}
-  activateOnVictory: []
+  onFightStarted:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1738592888}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+  onVictory:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1018340030}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!61 &1965715922
 BoxCollider2D:
   m_ObjectHideFlags: 0
