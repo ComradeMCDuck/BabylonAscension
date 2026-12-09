@@ -155,11 +155,19 @@ public class EnemyHealth : MonoBehaviour, IDamageable, IHazardDamageable
         if (doubleChance > 0f && UnityEngine.Random.value < doubleChance)
         {
             Vector3 offset = Vector3.right * (DoubleDropSpacing * 0.5f);
-            Instantiate(enemyData.geniiPrefab, position - offset, Quaternion.identity);
-            Instantiate(enemyData.geniiPrefab, position + offset, Quaternion.identity);
+            SpawnGenii(position - offset);
+            SpawnGenii(position + offset);
             return;
         }
 
-        Instantiate(enemyData.geniiPrefab, position, Quaternion.identity);
+        SpawnGenii(position);
+    }
+
+    /// <summary>Spawns one orb and starts its expiry timer. Only enemy drops expire, not genii placed in the level.</summary>
+    private void SpawnGenii(Vector3 position)
+    {
+        GameObject orb = Instantiate(enemyData.geniiPrefab, position, Quaternion.identity);
+        if (orb.TryGetComponent(out Genii genii))
+            genii.StartDespawnTimer();
     }
 }

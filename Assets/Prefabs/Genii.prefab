@@ -150,3 +150,8 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
+  lifetime: 10
+  fadeWarningTime: 5
+  fadeMinAlpha: 0.15
+  slowestPulsePeriod: 1.2
+  fastestPulsePeriod: 0.35
