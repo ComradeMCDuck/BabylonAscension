@@ -57030,10 +57030,6 @@ PrefabInstance:
       propertyPath: genii
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 4402861944666598241, guid: 4e02000dfd38452469726c943b859026, type: 3}
-      propertyPath: downwardFullRecoilAngle
-      value: 25
-      objectReference: {fileID: 0}
     - target: {fileID: 5536502697134595360, guid: 4e02000dfd38452469726c943b859026, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.098222606
@@ -75027,7 +75023,7 @@ MonoBehaviour:
   boxColliders: 68
   meshColliders: 193
   triggerVolumes: 0
-  buildMilliseconds: 0.3327
+  buildMilliseconds: 0.2358
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
