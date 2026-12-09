@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AluData
   m_EditorClassIdentifier: Assembly-CSharp::EntityData
   entityID: 1
-  maxHealth: 30
+  maxHealth: 40
   damageIndicationDuration: 0.2
   lowHealthThreshold: 0.25
   secondChanceHealFraction: 0.25

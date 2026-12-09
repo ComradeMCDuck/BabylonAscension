@@ -49,7 +49,7 @@ MonoBehaviour:
   arrowData: {fileID: 11400000, guid: 720da869c80306b481fcee0488d72246, type: 2}
   hitLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1088
   enemyShotHitLayers:
     serializedVersion: 2
     m_Bits: 0

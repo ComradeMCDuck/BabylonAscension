@@ -38,13 +38,13 @@ MonoBehaviour:
   meteorDuration: 1.5
   portalWidth: 4
   portalHeightOffset: 0
-  meteorAngleSpread: 8
+  meteorAngleSpread: 25
   portalEffect: {fileID: 0}
   portalColor: {r: 0.6, g: 0.3, b: 1, a: 0.85}
   explosionRadius: 0
-  explosionCenterDamage: 40
-  explosionEdgeDamage: 5
-  explosionCenterKnockback: 15
-  explosionEdgeKnockback: 3
+  explosionCenterDamage: 0
+  explosionEdgeDamage: 0
+  explosionCenterKnockback: 0
+  explosionEdgeKnockback: 0
   explosionEffect: {fileID: 0}
-  explosionEffectDuration: 1
+  explosionEffectDuration: 0

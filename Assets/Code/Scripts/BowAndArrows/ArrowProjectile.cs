@@ -315,14 +315,18 @@ public class ArrowProjectile : MonoBehaviour
                 return;
             }
 
-            // A meteor shower arrow flies over enemies to the aimed point; only walls stop it early.
-            if (hasTargetPoint)
-                continue;
-
             // Invulnerable (e.g. leaping in from an ambush): fly straight through it, armor included.
             IDamageable passTarget = FindDamageable(hit.collider);
             if (passTarget != null && passTarget.IsInvulnerable)
                 continue;
+
+            // A meteor shower arrow that hits an enemy on the way opens its portal there instead of at the aimed point.
+            // It deals no damage itself (armor included); the meteors do that.
+            if (hasTargetPoint)
+            {
+                OpenMeteorPortal(hit.centroid);
+                return;
+            }
 
             // Checked before hitCharacters: a deflected arrow may come back and hit the same enemy's unarmored side.
             EnemyArmor armor = hit.collider.GetComponent<EnemyArmor>();
