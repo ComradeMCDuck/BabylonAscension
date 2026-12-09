@@ -22,7 +22,7 @@ MonoBehaviour:
   maxChargeGravity: 5
   minKnockback: 4
   maxKnockback: 12
-  minRecoil: 0
+  minRecoil: 12
   maxRecoil: 24
   bounces: 0
   penetrations: 0
