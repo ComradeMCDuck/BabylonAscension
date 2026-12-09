@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4992449690734798014}
   - component: {fileID: 918388364693237704}
   - component: {fileID: 1393934180581514561}
+  - component: {fileID: 7428013718321802516}
   m_Layer: 2
   m_Name: EnemyAmbush
   m_TagString: Untagged
@@ -99,8 +100,28 @@ MonoBehaviour:
     delay: 0
     patrolPointA: {fileID: 0}
     patrolPointB: {fileID: 0}
+  spawnAtLevelStart: 1
   defaultPatrolHalfWidth: 3
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
   spawnParent: {fileID: 0}
+--- !u!114 &7428013718321802516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3862894294934365947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cf5d27ae794ebd4983be8f3847ea24e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DontRespawn
+  rememberWhenRemoved: 1
+  persistence: 0
+  removeOnLoad: 1
+  onLoadedRemembered:
+    m_PersistentCalls:
+      m_Calls: []
+  id: 

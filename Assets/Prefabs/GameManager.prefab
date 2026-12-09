@@ -110,7 +110,7 @@ MonoBehaviour:
   wallOpacity: 0.1
   depthOffset: 2
   ditherNoise: 0.5
-  onlyWhenOccluded: 1
+  onlyWhenOccluded: 0
   occluderLayers:
     serializedVersion: 2
     m_Bits: 64
