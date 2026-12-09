@@ -31,5 +31,6 @@ public class NoteOpener : MonoBehaviour
     public void NoteExited()
     {
         active = false;
+        NoteManager.inst.CloseNote();
     }
 }
