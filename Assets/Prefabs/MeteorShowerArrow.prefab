@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8770752013676417620}
   - component: {fileID: 1643484921470733320}
   - component: {fileID: 6866620899458589148}
+  - component: {fileID: 5923639415845540681}
   m_Layer: 11
   m_Name: MeteorShowerArrow
   m_TagString: Untagged
@@ -121,3 +122,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &5923639415845540681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6124286472832785063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a96659f3a87f6419d732c4440a574f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteGlow
+  selfIllumination: 0.85
+  glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
+  glowSize: 0
+  includeChildren: 1
