@@ -34,7 +34,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_IsActive
-    path: Appearance/test_protagonist
+    path: Appearance/character_rig
     classID: 1
     script: {fileID: 0}
     flags: 16
@@ -68,7 +68,7 @@ AnimationClip:
   m_ClipBindingConstant:
     genericBindings:
     - serializedVersion: 2
-      path: 1997646438
+      path: 181124540
       attribute: 2086281974
       script: {fileID: 0}
       typeID: 1
@@ -133,7 +133,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_IsActive
-    path: Appearance/test_protagonist
+    path: Appearance/character_rig
     classID: 1
     script: {fileID: 0}
     flags: 16
