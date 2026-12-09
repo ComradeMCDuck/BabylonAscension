@@ -1,10 +1,13 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 
 /// <summary>
 /// The boss fight as a scene event, kept apart from the boss's AI. When the player walks into the start trigger
-/// (or, optionally, hits the boss first), the boss starts fighting and the arena closes. When the boss dies the
-/// arena opens again. Dying reloads the scene (GameManager), which resets the encounter and the boss.
+/// (or, optionally, hits the boss first), the boss starts fighting. What happens in the level then (closing the
+/// arena, opening the exit, music, ...) is set up in the On Fight Started and On Victory UnityEvents, e.g.
+/// Gate > GameObject.SetActive(true). Objects start the way they are placed in the scene.
+/// Dying reloads the scene (GameManager), which resets the encounter and the boss.
 /// </summary>
 public class BossEncounter : MonoBehaviour
 {
@@ -14,11 +17,11 @@ public class BossEncounter : MonoBehaviour
     [Tooltip("Also start the fight when the player damages the boss before walking into the trigger. Careful: if the player can hit the boss from outside the arena, the gates close with them outside.")]
     [SerializeField] private bool startWhenBossDamaged = false;
 
-    [Header("Arena")]
-    [Tooltip("Switched on when the fight starts and off when the boss dies, e.g. walls or gates that lock the player in.")]
-    [SerializeField] private GameObject[] activeDuringFight;
-    [Tooltip("Switched on when the boss dies, e.g. the exit or a reward.")]
-    [SerializeField] private GameObject[] activateOnVictory;
+    [Header("Events")]
+    [Tooltip("Called when the fight starts, e.g. Gate > GameObject.SetActive(true) to lock the player in.")]
+    [SerializeField] private UnityEvent onFightStarted = new UnityEvent();
+    [Tooltip("Called when the boss dies, e.g. Gate > GameObject.SetActive(false), DoorExit > GameObject.SetActive(false), Reward > GameObject.SetActive(true).")]
+    [SerializeField] private UnityEvent onVictory = new UnityEvent();
 
     private enum EncounterState { Waiting, Fighting, Won }
 
@@ -53,9 +56,6 @@ public class BossEncounter : MonoBehaviour
             bossHealth.Died += OnBossDied;
             bossHealth.Damaged += OnBossDamaged;
         }
-
-        SetActive(activeDuringFight, false);
-        SetActive(activateOnVictory, false);
     }
 
     private void OnDestroy()
@@ -95,24 +95,16 @@ public class BossEncounter : MonoBehaviour
         if (state != EncounterState.Waiting || boss == null) return;
 
         state = EncounterState.Fighting;
-        SetActive(activeDuringFight, true);
         boss.BeginFight();
+        onFightStarted.Invoke();
         FightStarted?.Invoke();
     }
 
     private void OnBossDied()
     {
         state = EncounterState.Won;
-        SetActive(activeDuringFight, false);
-        SetActive(activateOnVictory, true);
+        onVictory.Invoke();
         Won?.Invoke();
-    }
-
-    private static void SetActive(GameObject[] objects, bool active)
-    {
-        if (objects == null) return;
-        foreach (GameObject target in objects)
-            if (target != null) target.SetActive(active);
     }
 
     private void OnDrawGizmos()

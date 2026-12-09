@@ -412,6 +412,7 @@ GameObject:
   - component: {fileID: 6318274059172648315}
   - component: {fileID: 1792380390205754269}
   - component: {fileID: 7306152839461527301}
+  - component: {fileID: -1755792116337150073}
   m_Layer: 10
   m_Name: MeleeEnemy
   m_TagString: Untagged
@@ -547,6 +548,7 @@ MonoBehaviour:
   eyeOffset: {x: 0, y: 0.5}
   spriteRenderer: {fileID: 3351490166364712506}
   spriteFacesRight: 1
+  ambushVisual: {fileID: 0}
 --- !u!114 &3747405914932898914
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -712,6 +714,7 @@ MonoBehaviour:
   animator: {fileID: 105894811055208262}
   attackingParameter: IsAttacking
   attackStateName: Attack
+  windupBeforeAnimation: 1
   hitbox: {fileID: 5021931792892402939}
   slashStart: {x: -0.02, y: 0.98}
   slashEnd: {x: 1.86, y: -0.5}
@@ -780,6 +783,22 @@ MonoBehaviour:
     m_Bits: 0
   surfaceOffset: 0.02
   depthOffset: 0
+--- !u!114 &-1755792116337150073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5381662566538865667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a96659f3a87f6419d732c4440a574f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteGlow
+  selfIllumination: 0.85
+  glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
+  glowSize: 0
+  includeChildren: 1
 --- !u!1 &5413771681801352755
 GameObject:
   m_ObjectHideFlags: 0
