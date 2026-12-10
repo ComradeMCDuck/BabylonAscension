@@ -534,6 +534,7 @@ GameObject:
   - component: {fileID: 6318274059172648316}
   - component: {fileID: 4953655553050175690}
   - component: {fileID: 7306152839461527301}
+  - component: {fileID: 8452199887510024435}
   m_Layer: 10
   m_Name: HumbabaEnemy
   m_TagString: Untagged
@@ -889,6 +890,22 @@ MonoBehaviour:
     m_Bits: 0
   surfaceOffset: 0.02
   depthOffset: 0
+--- !u!114 &8452199887510024435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5381662566538865667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a96659f3a87f6419d732c4440a574f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteGlow
+  selfIllumination: 0.85
+  glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
+  glowSize: 0
+  includeChildren: 1
 --- !u!1 &5413771681801352755
 GameObject:
   m_ObjectHideFlags: 0

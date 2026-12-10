@@ -11,6 +11,9 @@ using UnityEngine;
 /// ignores the player (EnemyBehavior's Ambush state); afterwards it chases the player like any other enemy.
 /// End snaps to the ground below it, like an EnemyLink point; Start is used exactly as placed.
 /// The arcs are drawn in the Scene view when this object is selected.
+/// Once the last enemy (delays included) has started its fly-in, the ambush destroys itself (Remove After Launch).
+/// The enemies live on without it. With a DontRespawn on this object that is remembered, so the ambush doesn't come
+/// back when the player returns to the level. Its enemies don't either: they were spawned at runtime, not saved.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class EnemyAmbush : MonoBehaviour
@@ -53,8 +56,14 @@ public class EnemyAmbush : MonoBehaviour
     [SerializeField] private LayerMask groundLayers;
     [Tooltip("Spawned enemies are parented under this object. Empty = scene root.")]
     [SerializeField] private Transform spawnParent;
+    [Tooltip("Destroy this ambush once every enemy has jumped in (after the longest delay); the enemies stay. With a " +
+             "DontRespawn on this object it then stays gone, enemies included, when the player comes back to the level " +
+             "(when exactly is set by the DontRespawn's Persistence).")]
+    [SerializeField] private bool removeAfterLaunch = true;
 
     private bool triggered;
+    // Entries set off by the trigger whose launch (delay) hasn't happened yet.
+    private int launchesPending;
     // The enemy spawned for each entry (same index), or null if not spawned (yet).
     private EnemyBehavior[] spawned;
 
@@ -64,6 +73,8 @@ public class EnemyAmbush : MonoBehaviour
     public event Action<EnemyBehavior> EnemySpawned;
     /// <summary>Raised for each enemy as its fly-in starts.</summary>
     public event Action<EnemyBehavior> EnemyLaunched;
+    /// <summary>Raised once the last enemy has started its fly-in, just before the ambush removes itself.</summary>
+    public event Action AllLaunched;
 
     public bool HasTriggered => triggered;
 
@@ -81,6 +92,9 @@ public class EnemyAmbush : MonoBehaviour
             if (!IsValid(enemies[i]))
                 Debug.LogError($"{name}: Ambush enemy {i} is missing its prefab, Start or End, and will be skipped.", this);
         }
+
+        if (removeAfterLaunch && GetComponent<DontRespawn>() == null)
+            Debug.LogWarning($"{name}: EnemyAmbush has no DontRespawn, so after it is set off it comes back the next time the level loads.", this);
     }
 
     // In Start, not Awake: by then every platform in the scene is set up, so End can snap to the ground.
@@ -99,6 +113,18 @@ public class EnemyAmbush : MonoBehaviour
         if (triggered || !IsPlayer(other)) return;
         triggered = true;
         Triggered?.Invoke();
+
+        // Counted before any launch, so an entry without delay can't bring the count to 0 while others are still to come.
+        foreach (AmbushEnemy entry in enemies)
+        {
+            if (IsValid(entry)) launchesPending++;
+        }
+
+        if (launchesPending == 0)
+        {
+            FinishLaunching();
+            return;
+        }
 
         for (int i = 0; i < enemies.Length; i++)
         {
@@ -123,6 +149,27 @@ public class EnemyAmbush : MonoBehaviour
         else enemy = spawned[index] = Spawn(enemies[index], true);
 
         EnemyLaunched?.Invoke(enemy);
+
+        launchesPending--;
+        if (launchesPending == 0) FinishLaunching();
+    }
+
+    /// <summary>
+    /// Every enemy is on its way, so the ambush has done its job and removes itself; DontRespawn (if present) notes the
+    /// destruction, so it stays gone on later loads. Safe mid-flight: enemies only keep copies of the waypoint positions.
+    /// </summary>
+    private void FinishLaunching()
+    {
+        AllLaunched?.Invoke();
+        if (!removeAfterLaunch) return;
+
+        // Spawn Parent may be this object or one of its children: move the enemies out so they survive.
+        foreach (EnemyBehavior enemy in spawned)
+        {
+            if (enemy != null && enemy.transform.IsChildOf(transform)) enemy.transform.SetParent(null, true);
+        }
+
+        Destroy(gameObject);
     }
 
     private static bool IsValid(AmbushEnemy entry) =>

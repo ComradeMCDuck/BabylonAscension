@@ -87,6 +87,18 @@ public class UpperBodyAimRig : MonoBehaviour
     [Tooltip("How fast the draw hand springs back after a shot, in full draws per second.")]
     [SerializeField, Min(0f)] private float releaseSpeed = 12f;
 
+    [Header("Draw Arm Pole")]
+    [Tooltip("The draw elbow points straight back along the aim line, away from the cursor, like a pole target that follows the aim. Draw Elbow Pole is ignored while this is on.")]
+    [SerializeField] private bool poleFollowsAim = true;
+    [Tooltip("With Pole Follows Aim: turns the elbow off the aim line, in degrees. Positive raises it toward the character's up, negative lowers it.")]
+    [SerializeField, Range(-90f, 90f)] private float poleAngleOffset;
+    [Tooltip("With Pole Follows Aim off: where the draw elbow should point, like a pole target in Blender. Use an empty under the torso bone, behind the draw shoulder, so it leans and flips with the body. Empty = plain IK.")]
+    [SerializeField] private Transform drawElbowPole;
+    [Tooltip("How strongly the elbow turns toward the pole with the bow resting. 0 = plain IK.")]
+    [SerializeField, Range(0f, 1f)] private float poleWeightAtRest;
+    [Tooltip("How strongly the elbow turns toward the pole at full draw. The forearm then points at the string, so the hand lands near it rather than exactly on it.")]
+    [SerializeField, Range(0f, 1f)] private float poleWeightAtFullDraw = 1f;
+
     // Remembers the pose the Animator wrote, so the lean is added on top of it instead of
     // piling up every frame on bones the Animator doesn't touch.
     private struct AdditiveRotation
@@ -122,6 +134,8 @@ public class UpperBodyAimRig : MonoBehaviour
     public Vector3 AimPoint => aimPoint;
     /// <summary>Smoothed aim pitch in degrees, as if facing right (positive = up).</summary>
     public float Pitch => pitch;
+    /// <summary>How far the draw hand is pulled back, 0 = resting on the nock, 1 = full draw. Follows the charge up and springs back after a shot.</summary>
+    public float DrawAmount => drawAmount;
     /// <summary>The bone aiming starts from (the bow arm's shoulder). Give it to BowCombat as Aim Origin.</summary>
     public Transform AimOrigin => bowChain != null ? bowChain.transforms[0] : null;
 
@@ -239,6 +253,9 @@ public class UpperBodyAimRig : MonoBehaviour
     {
         if (Time.timeScale == 0f || !hasAim) return;
 
+        // First, so the draw-hand bone below is turned from where the moved forearm leaves it.
+        ApplyDrawElbowPole();
+
         if (bowBone != null)
             PointBoneAlong(bowBone, Rotate(aimDirection, bowBoneAngleOffset * facing));
 
@@ -246,6 +263,57 @@ public class UpperBodyAimRig : MonoBehaviour
             PointBoneAlong(drawHandBone, Rotate(aimDirection, drawHandAngleOffset * facing));
 
         SnapBowPivotToHand(rotate: true);
+    }
+
+    /// <summary>
+    /// A 2D stand-in for a pole target. With the hand fixed, 2D IK only has two elbow
+    /// positions (Flip picks one), and with the hand at the chin neither points back.
+    /// So, after IK, the upper arm turns toward the pole by the pole weight and the forearm
+    /// then points at the IK target: the elbow goes where it's asked and the hand gets as
+    /// close to the string as the forearm's length allows.
+    /// </summary>
+    private void ApplyDrawElbowPole()
+    {
+        float weight = Mathf.Lerp(poleWeightAtRest, poleWeightAtFullDraw, drawAmount);
+        if (weight <= 0f) return;
+
+        Transform upperArm = drawChain.transforms[0];
+        Transform forearm = drawChain.transforms[1];
+
+        if (!TryGetPoleDirection(upperArm.position, out Vector2 poleDirection)) return;
+
+        Vector2 elbowDirection = forearm.position - upperArm.position;
+        if (elbowDirection.sqrMagnitude < MinAimSqrDistance) return;
+
+        TurnBone(upperArm, Vector2.SignedAngle(elbowDirection, poleDirection) * weight);
+
+        // The forearm moved with the upper arm; aim it back at the hand target. With a weight
+        // near 0 it's already pointing there, so the blend stays smooth.
+        Vector2 handDirection = drawChain.effector.position - forearm.position;
+        Vector2 toTarget = drawChain.target.position - forearm.position;
+        if (handDirection.sqrMagnitude < MinAimSqrDistance || toTarget.sqrMagnitude < MinAimSqrDistance) return;
+
+        TurnBone(forearm, Vector2.SignedAngle(handDirection, toTarget));
+    }
+
+    /// <summary>
+    /// World direction from the draw shoulder toward where the elbow should point: back along
+    /// the aim line (turned by the angle offset) when the pole follows the aim, otherwise
+    /// toward the pole transform. False when there's no pole to follow.
+    /// </summary>
+    private bool TryGetPoleDirection(Vector2 shoulder, out Vector2 direction)
+    {
+        if (poleFollowsAim)
+        {
+            // Perpendicular to the aim, toward the character's up on either side.
+            Vector2 up = new Vector2(-aimDirection.y, aimDirection.x) * facing;
+            float radians = poleAngleOffset * Mathf.Deg2Rad;
+            direction = -aimDirection * Mathf.Cos(radians) + up * Mathf.Sin(radians);
+            return true;
+        }
+
+        direction = drawElbowPole != null ? (Vector2)drawElbowPole.position - shoulder : Vector2.zero;
+        return direction.sqrMagnitude >= MinAimSqrDistance;
     }
 
     private bool TryGetCursor(out Vector3 cursor)
@@ -396,8 +464,16 @@ public class UpperBodyAimRig : MonoBehaviour
         Vector2 current = bone.TransformVector(Vector3.right);
         if (current.sqrMagnitude < MinAimSqrDistance) return;
 
-        float worldDelta = Vector2.SignedAngle(current, worldDirection);
-        float localDelta = worldDelta * MirrorSign(bone.parent);
+        TurnBone(bone, Vector2.SignedAngle(current, worldDirection));
+    }
+
+    /// <summary>
+    /// Turns a bone by an angle as seen on screen (counter-clockwise positive). Under a
+    /// mirrored parent a positive local rotation shows up clockwise, so the sign is flipped there.
+    /// </summary>
+    private static void TurnBone(Transform bone, float worldDegrees)
+    {
+        float localDelta = worldDegrees * MirrorSign(bone.parent);
         bone.localRotation = Quaternion.AngleAxis(localDelta, Vector3.forward) * bone.localRotation;
     }
 
@@ -425,6 +501,17 @@ public class UpperBodyAimRig : MonoBehaviour
         Gizmos.DrawWireSphere(bowChain.target.position, 0.08f);
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(drawChain.target.position, 0.08f);
+
+        // Where the draw elbow is pulled toward, drawn one upper-arm length out from the shoulder.
+        Vector3 drawShoulder = drawChain.transforms[0].position;
+        if (TryGetPoleDirection(drawShoulder, out Vector2 poleDirection))
+        {
+            float upperArmLength = Vector2.Distance(drawShoulder, drawChain.transforms[1].position);
+            Vector3 pole = drawShoulder + (Vector3)(poleDirection.normalized * upperArmLength);
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawLine(drawShoulder, pole);
+            Gizmos.DrawWireSphere(pole, 0.06f);
+        }
     }
 #endif
 }

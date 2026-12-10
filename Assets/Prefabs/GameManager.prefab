@@ -108,11 +108,12 @@ MonoBehaviour:
   radius: 0.2
   edgeSoftness: 0.4
   wallOpacity: 0.1
-  depthOffset: 1
-  onlyWhenOccluded: 1
+  depthOffset: 2
+  ditherNoise: 0.5
+  onlyWhenOccluded: 0
   occluderLayers:
     serializedVersion: 2
     m_Bits: 64
-  occlusionProbeRadius: 0.3
+  occlusionProbeRadius: 6
   fadeSpeed: 4
   showInSceneView: 0

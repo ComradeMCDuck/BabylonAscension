@@ -3,6 +3,7 @@
 //  - NormalsRendering (2D Renderer)        : intentionally FLAT, to match the flat 2D light textures
 //  - UniversalForward (Universal Renderer) : bent + tessellated, lit by 3D lights, receives shadows
 //    (sprites don't cast shadow maps; characters use a BlobShadow instead)
+//  Both lit passes add glow (self-illumination + outline halo, TowerSpriteGlow.hlsl), set by SpriteGlow.
 Shader "TowerBend/Sprite-Lit"
 {
     Properties
@@ -12,6 +13,11 @@ Shader "TowerBend/Sprite-Lit"
         _NormalMap("Normal Map", 2D) = "bump" {}
         [MaterialToggle] _ZWrite("ZWrite", Float) = 0
         _LightWrap("3D Light Wrap (0 = Lambert, 1 = ignore facing)", Range(0, 1)) = 1
+
+        [Header(Glow  set per renderer by SpriteGlow)]
+        _SelfIllumination("Self Illumination (min brightness, above 1 blooms)", Range(0, 2)) = 0
+        [HDR] _GlowColor("Glow Halo Color (alpha = strength)", Color) = (1,1,1,0)
+        _GlowSize("Glow Halo Size (texels)", Range(0, 32)) = 0
 
         [HideInInspector] _Color("Tint", Color) = (1,1,1,1)
         // 0 = normal, 1 = solid white. Set per renderer by SpriteFlash (MaterialPropertyBlock).
@@ -69,6 +75,9 @@ Shader "TowerBend/Sprite-Lit"
                 half4 _Color;
                 half _LightWrap;
                 half _FlashAmount;
+                half _SelfIllumination;
+                half4 _GlowColor;
+                half _GlowSize;
             CBUFFER_END
 
             #define TOWER_NEEDS_NORMAL
@@ -79,6 +88,7 @@ Shader "TowerBend/Sprite-Lit"
             #define TOWER_HAS_PRE_VERTEX
             #include "TowerTessellation.hlsl"
             #include "TowerSprite.hlsl"
+            #include "TowerSpriteGlow.hlsl"
 
             Varyings TowerSpriteLitVertex(Attributes input)
             {
@@ -94,6 +104,9 @@ Shader "TowerBend/Sprite-Lit"
             half4 LitFragment(Varyings input) : SV_Target
             {
                 half4 color = CommonLitFragment(input, input.color);
+                half4 albedo = input.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                color.rgb = TowerApplySelfIllumination(color.rgb, albedo.rgb);
+                color = TowerApplyGlowHalo(color, input.uv, input.color.a);
                 // White flash (SpriteFlash) after lighting, so it reads as solid white even in the dark.
                 color.rgb = lerp(color.rgb, half3(1, 1, 1), _FlashAmount);
                 return color;
@@ -134,6 +147,9 @@ Shader "TowerBend/Sprite-Lit"
                 half4 _Color;
                 half _LightWrap;
                 half _FlashAmount;
+                half _SelfIllumination;
+                half4 _GlowColor;
+                half _GlowSize;
             CBUFFER_END
 
             Varyings NormalsRenderingVertex(Attributes input)
@@ -214,6 +230,9 @@ Shader "TowerBend/Sprite-Lit"
                 half4 _Color;
                 half _LightWrap;
                 half _FlashAmount;
+                half _SelfIllumination;
+                half4 _GlowColor;
+                half _GlowSize;
             CBUFFER_END
 
             #define TOWER_NEEDS_NORMAL
@@ -225,6 +244,7 @@ Shader "TowerBend/Sprite-Lit"
             #include "TowerTessellation.hlsl"
             #include "TowerSprite.hlsl"
             #include "TowerSpriteLighting.hlsl"
+            #include "TowerSpriteGlow.hlsl"
 
             Varyings TowerSpriteForwardVertex(Attributes input)
             {
@@ -248,7 +268,10 @@ Shader "TowerBend/Sprite-Lit"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 half4 color = input.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                half3 albedo = color.rgb;
                 color.rgb *= TowerSpriteLighting(input.positionWS, input.normalWS, input.positionCS);
+                color.rgb = TowerApplySelfIllumination(color.rgb, albedo);
+                color = TowerApplyGlowHalo(color, input.uv, input.color.a);
                 // White flash (SpriteFlash) after lighting, so it reads as solid white even in the dark.
                 color.rgb = lerp(color.rgb, half3(1, 1, 1), _FlashAmount);
                 return color;

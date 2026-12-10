@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// An armored area of an enemy: put it on a child object with a Collider2D, on the "Enemy" layer, and place and size the
-/// collider in the prefab (as if the enemy faces right when mirrorWithFacing is on). ArrowProjectile checks for it on
+/// collider in the prefab (as if the enemy faces right when mirrorWithFacing is on). Works on bosses too (BossBrain). ArrowProjectile checks for it on
 /// every hit: player arrows that hit the armor bounce off like a mirror without using a bounce, Penetration arrows pierce
 /// it by using one penetration, and Explosive arrows explode but hurt this enemy for less. Explosions that don't hit the
 /// armor directly, melee and the Humbaba charge ignore it.
@@ -19,6 +19,8 @@ public class EnemyArmor : MonoBehaviour
 
     private Collider2D armorCollider;
     private EnemyBehavior enemy;
+    // Bosses have their own brain instead of EnemyBehavior; either one supplies the facing.
+    private BossBrain boss;
     private Transform character;
     private Vector3 baseLocalPosition;
     private Vector3 baseLocalScale;
@@ -50,9 +52,10 @@ public class EnemyArmor : MonoBehaviour
         baseLocalScale = transform.localScale;
 
         enemy = GetComponentInParent<EnemyBehavior>();
-        if (mirrorWithFacing && enemy == null)
+        boss = enemy == null ? GetComponentInParent<BossBrain>() : null;
+        if (mirrorWithFacing && enemy == null && boss == null)
         {
-            Debug.LogError($"{name}: EnemyArmor with Mirror With Facing needs an EnemyBehavior on a parent. Mirroring is turned off.", this);
+            Debug.LogError($"{name}: EnemyArmor with Mirror With Facing needs an EnemyBehavior or a BossBrain on a parent. Mirroring is turned off.", this);
             mirrorWithFacing = false;
         }
     }
@@ -71,7 +74,7 @@ public class EnemyArmor : MonoBehaviour
     {
         if (!mirrorWithFacing) return;
 
-        int facing = enemy.FacingDirection;
+        int facing = enemy != null ? enemy.FacingDirection : boss.FacingDirection;
         if (facing == appliedFacing) return;
 
         appliedFacing = facing;
