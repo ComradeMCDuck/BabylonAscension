@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Second Chance
   description: Survive a killing blow with some health and a moment of invincibility. Recharges after 60 s or on respawn
   icon: {fileID: 0}
-  geniiCost: 2
+  geniiCost: 5
   stat: 6
   mode: 0
   amount: 1

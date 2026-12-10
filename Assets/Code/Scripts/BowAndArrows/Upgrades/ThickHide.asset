@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Thick Hide
   description: Take 25% less melee damage
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 8
   mode: 1
   amount: 0.75

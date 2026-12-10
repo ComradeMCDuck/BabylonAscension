@@ -17,7 +17,7 @@ MonoBehaviour:
 
 
     Shoot the arrow where you want the portal to spawn and explosive arrows will start falling down with high knockback.'
-  geniiCost: 5
+  geniiCost: 10
   baseDamage: 0
   minArrowSpeed: 30
   maxArrowSpeed: 30

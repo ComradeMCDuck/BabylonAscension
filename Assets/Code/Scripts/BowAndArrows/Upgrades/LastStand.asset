@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Last Stand
   description: +50% arrow damage at 25% health or less
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 5
   mode: 1
   amount: 1.5

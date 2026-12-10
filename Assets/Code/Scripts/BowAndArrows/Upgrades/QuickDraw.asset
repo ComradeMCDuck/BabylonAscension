@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Quick Draw
   description: Bowstring draw time -0.2 s
   icon: {fileID: 0}
+  geniiCost: 5
   stat: 0
   mode: 0
   amount: -0.3
