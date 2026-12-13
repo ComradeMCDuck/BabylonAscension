@@ -8,7 +8,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Attack_Kilili
-  m_Speed: 0.15
+  m_Speed: 0.4
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 7547494626041360159}
@@ -21,7 +21,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: bc5085f1d5c8372468938f07c4fc8aba, type: 2}
+  m_Motion: {fileID: 7400000, guid: 6539d4393f6ca2b4d82a1ad68af2c9bd, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -35,7 +35,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Fly_Kilili
-  m_Speed: 0.15
+  m_Speed: 0.5
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: -3084929971187465767}
@@ -48,7 +48,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: fddcbb432e9f2f142ae7e6ae9a18b083, type: 2}
+  m_Motion: {fileID: 7400000, guid: 83236cdef04e19642be5397a1a6a8554, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

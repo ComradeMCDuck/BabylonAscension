@@ -8,6 +8,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
     /// <summary>Full path of the jump state inside the InAir sub-state machine of Anim.controller.</summary>
     private static readonly int JumpStateHash = Animator.StringToHash("Base Layer.InAir.Jump");
     private static readonly int IsGroundedHash = Animator.StringToHash("isGrounded");
+    private static readonly int IsWallSlidingHash = Animator.StringToHash("isWallSliding");
 
     [Header("References")]
     [SerializeField] private BasicMovementController2D movementController;
@@ -31,12 +32,16 @@ public class PlayerAnimatorHelper : MonoBehaviour
     {
         if (movementController != null)
             movementController.OnJump += onJump;
+        movementController.OnWallSliding += onWallSlide;
+        movementController.OnWallSlidingEnd += onWallSlideEnd;
     }
 
     private void OnDisable()
     {
         if (movementController != null)
             movementController.OnJump -= onJump;
+        movementController.OnWallSliding -= onWallSlide;
+        movementController.OnWallSlidingEnd -= onWallSlideEnd;
     }
 
     private void Update()
@@ -74,4 +79,17 @@ public class PlayerAnimatorHelper : MonoBehaviour
         animator.SetBool(IsGroundedHash, false);
         animator.Play(JumpStateHash, 0, 0f);
     }
+
+    private void onWallSlide(int Facing)
+    {
+        if (animator == null) return;
+        animator.SetBool(IsWallSlidingHash, true);
+    }
+
+    private void onWallSlideEnd()
+    {
+        if (animator == null) return;
+        animator.SetBool(IsWallSlidingHash, false);
+    }
+
 }
