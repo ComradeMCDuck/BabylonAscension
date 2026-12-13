@@ -24695,7 +24695,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: b8ab50ed7c8dc9c4fa5d1fa32630768b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26179,10 +26179,7 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 160988060183359030, guid: a37b6c2138542df4b83e83c58b6cfb1f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 676312319}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 204896751885018333, guid: a37b6c2138542df4b83e83c58b6cfb1f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a37b6c2138542df4b83e83c58b6cfb1f, type: 3}
 --- !u!4 &713354582 stripped
 Transform:
@@ -60813,7 +60810,7 @@ MonoBehaviour:
   boxColliders: 131
   meshColliders: 176
   triggerVolumes: 0
-  buildMilliseconds: 0.3573
+  buildMilliseconds: 0.398
 --- !u!114 &1766833098
 MonoBehaviour:
   m_ObjectHideFlags: 9
