@@ -3,7 +3,12 @@ guid: 123a2081d2b0f284987c3304602817b9
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Terrace
+    second: {fileID: 2100000, guid: 3ef97f3578dc73e4fbe8fce563246986, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
