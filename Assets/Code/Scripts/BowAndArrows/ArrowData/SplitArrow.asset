@@ -17,7 +17,7 @@ MonoBehaviour:
 
 
     this arrow will split into 2 arrows each time it interacts with a wall for set amount of bounces.'
-  geniiCost: 5
+  geniiCost: 10
   baseDamage: 20
   minArrowSpeed: 12
   maxArrowSpeed: 24

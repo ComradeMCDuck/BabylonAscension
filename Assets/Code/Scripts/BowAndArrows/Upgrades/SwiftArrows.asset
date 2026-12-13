@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Swift Arrows
   description: Fully charged arrows fly 30% faster
   icon: {fileID: 0}
+  geniiCost: 5
   stat: 1
   mode: 1
   amount: 1.3

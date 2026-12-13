@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Vitality
   description: Max health +25
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 2
   mode: 0
   amount: 25

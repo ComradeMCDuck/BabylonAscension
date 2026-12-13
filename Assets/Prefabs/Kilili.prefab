@@ -137,6 +137,7 @@ GameObject:
   - component: {fileID: 566255764140674756}
   - component: {fileID: 4815162342108765432}
   - component: {fileID: 611814771480174827}
+  - component: {fileID: 7556556436893401901}
   m_Layer: 10
   m_Name: Kilili
   m_TagString: Untagged
@@ -269,6 +270,7 @@ MonoBehaviour:
   eyeOffset: {x: 0, y: 0.5}
   spriteRenderer: {fileID: 0}
   spriteFacesRight: 1
+  ambushVisual: {fileID: 0}
 --- !u!114 &7306152839461527301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -485,3 +487,19 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   id: 
+--- !u!114 &7556556436893401901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5381662566538865667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a96659f3a87f6419d732c4440a574f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteGlow
+  selfIllumination: 0.85
+  glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
+  glowSize: 0
+  includeChildren: 1

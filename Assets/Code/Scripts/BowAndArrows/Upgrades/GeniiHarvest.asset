@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Genii Harvest
   description: 25% chance enemies drop 2 genii
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 7
   mode: 0
   amount: 0.25

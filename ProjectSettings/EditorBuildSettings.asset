@@ -21,6 +21,12 @@ EditorBuildSettings:
     path: Assets/Scenes/Levels/Sofi LEVEL 5.unity
     guid: 2b8ad4606b04e1d4a9789bfe135a6c99
   - enabled: 1
+    path: Assets/Scenes/Levels/MIKY LEVEL ALTAR.unity
+    guid: c3c00781ebf69844bba8102410d9ba7a
+  - enabled: 1
+    path: Assets/Scenes/Levels/MIKY LEVEL 6.unity
+    guid: 5f96e8b873daa6745a2e04dde68a8dda
+  - enabled: 1
     path: Assets/Scenes/Levels/Viki LEVEL 7.unity
     guid: e3266e06df651e04da7c19fc77bff719
   - enabled: 1

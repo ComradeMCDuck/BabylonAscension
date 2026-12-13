@@ -17,7 +17,7 @@ MonoBehaviour:
 
 
     each enemy the arrow passes through will decrease the arrows damage by 50%.'
-  geniiCost: 5
+  geniiCost: 10
   baseDamage: 150
   minArrowSpeed: 70
   maxArrowSpeed: 90

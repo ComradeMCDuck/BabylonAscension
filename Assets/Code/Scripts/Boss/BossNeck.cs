@@ -75,12 +75,31 @@ public class BossNeck : MonoBehaviour
     // Play mode only: the joints ordered from the head back to the body (originals first, then copies).
     private readonly List<Transform> chain = new List<Transform>();
     private readonly List<Renderer[]> chainRenderers = new List<Renderer[]>();
+    // Hit areas (e.g. BossHurtbox colliders) on each joint, switched off while the joint is tucked inside the body.
+    private readonly List<Collider2D[]> chainColliders = new List<Collider2D[]>();
     private readonly List<Transform> templates = new List<Transform>();
     private bool loggedCap;
+    private bool playInitialized;
 
     private void Awake()
     {
-        if (!Application.isPlaying) return;
+        if (Application.isPlaying) InitializeForPlay();
+    }
+
+    /// <summary>
+    /// Builds the play-mode chain from the original joints. Called from Awake, and again from LateUpdate if Awake
+    /// didn't do it: with Enter Play Mode Options (no scene reload), an [ExecuteAlways] script that was already awake
+    /// in edit mode gets no new Awake when Play starts.
+    /// </summary>
+    private void InitializeForPlay()
+    {
+        if (playInitialized) return;
+        playInitialized = true;
+
+        chain.Clear();
+        chainRenderers.Clear();
+        chainColliders.Clear();
+        templates.Clear();
 
         if (neckBase == null || head == null || joints == null)
         {
@@ -117,6 +136,12 @@ public class BossNeck : MonoBehaviour
     // LateUpdate: after BiteAttack (FixedUpdate) and any animation have placed the head this frame.
     private void LateUpdate()
     {
+        if (Application.isPlaying && !playInitialized)
+        {
+            InitializeForPlay();
+            if (!enabled) return;
+        }
+
         if (neckBase == null || head == null || joints == null || joints.Length == 0) return;
 
         // Work in the joints' parent space: there the boss always faces right, whichever way it really faces.
@@ -162,7 +187,12 @@ public class BossNeck : MonoBehaviour
                 joint.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(tangent.y, tangent.x) * Mathf.Rad2Deg + rotationOffset);
 
             // Only in play mode: in edit mode it would save hidden renderers into the prefab.
-            if (Application.isPlaying && hideTuckedJoints) SetVisible(i, !tucked);
+            if (Application.isPlaying)
+            {
+                if (hideTuckedJoints) SetVisible(i, !tucked);
+                // Arrows hitting the body already damage the boss; a tucked joint shouldn't be a second target there.
+                SetCollidersEnabled(i, !tucked);
+            }
         }
     }
 
@@ -235,6 +265,13 @@ public class BossNeck : MonoBehaviour
     {
         chain.Add(joint);
         chainRenderers.Add(joint.GetComponentsInChildren<Renderer>(true));
+        chainColliders.Add(joint.GetComponentsInChildren<Collider2D>(true));
+    }
+
+    private void SetCollidersEnabled(int index, bool enabledState)
+    {
+        foreach (Collider2D c in chainColliders[index])
+            if (c != null && c.enabled != enabledState) c.enabled = enabledState;
     }
 
     private void SetVisible(int index, bool visible)

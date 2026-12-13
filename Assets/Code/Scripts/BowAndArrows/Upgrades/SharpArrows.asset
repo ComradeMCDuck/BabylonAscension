@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Sharp Arrows
   description: Basic arrows deal +25% damage
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 4
   mode: 1
   amount: 1.25

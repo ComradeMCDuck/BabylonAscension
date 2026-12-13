@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Perfect Timing
   description: Perfect shot window +0.3 s
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 3
   mode: 0
   amount: 0.3

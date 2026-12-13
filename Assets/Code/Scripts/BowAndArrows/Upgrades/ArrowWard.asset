@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Arrow Ward
   description: Take 25% less projectile damage
   icon: {fileID: 0}
-  geniiCost: 1
+  geniiCost: 5
   stat: 9
   mode: 1
   amount: 0.75

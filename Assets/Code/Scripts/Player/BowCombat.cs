@@ -71,6 +71,12 @@ public class BowCombat : MonoBehaviour
     [SerializeField] private float fireCooldown = 0.15f;
     [Tooltip("Fraction of the arrow's recoil applied while standing on the ground. 1 = same as in the air.")]
     [SerializeField, Range(0f, 1f)] private float groundedRecoilMultiplier = 0.8f;
+    [Tooltip("Width in degrees of a cone pointing straight down from the player. Grounded shots aimed inside it " +
+             "get full recoil (no ground damping), so the player can bow-jump off the ground. 0 = off.")]
+    [SerializeField, Range(0f, 180f)] private float downwardFullRecoilAngle = 60f;
+    [Tooltip("Extra degrees on each side of the downward cone where grounded recoil fades from full back to " +
+             "Grounded Recoil Multiplier. 0 = hard edge.")]
+    [SerializeField, Range(0f, 90f)] private float downwardRecoilFalloffAngle = 20f;
 
     private float nextShotTime;
 
@@ -539,10 +545,52 @@ public class BowCombat : MonoBehaviour
         if (movementController != null && !movementController.IsSliding)
         {
             if (movementController.IsOnGround())
-                recoil *= groundedRecoilMultiplier;
+                recoil *= GetGroundedRecoilMultiplier(direction);
 
             movementController.AddImpulse(-(Vector2)direction * recoil);
         }
+    }
+
+    /// <summary>
+    /// Grounded recoil is damped, except for shots aimed down into the ground: those keep full
+    /// strength so a bow jump off the ground (shoot down, then jump) carries the player as far as in the air.
+    /// Inside the downward cone the multiplier is 1; across the falloff band it blends back to
+    /// <see cref="groundedRecoilMultiplier"/>.
+    /// </summary>
+    private float GetGroundedRecoilMultiplier(Vector2 shotDirection)
+    {
+        if (downwardFullRecoilAngle <= 0f && downwardRecoilFalloffAngle <= 0f)
+            return groundedRecoilMultiplier;
+
+        float angleFromDown = Vector2.Angle(shotDirection, Vector2.down);
+        float halfCone = downwardFullRecoilAngle * 0.5f;
+
+        if (angleFromDown <= halfCone)
+            return 1f;
+
+        if (downwardRecoilFalloffAngle <= 0f)
+            return groundedRecoilMultiplier;
+
+        // 0 at the cone's edge, 1 at the outer edge of the falloff band.
+        float t = Mathf.InverseLerp(halfCone, halfCone + downwardRecoilFalloffAngle, angleFromDown);
+        return Mathf.Lerp(1f, groundedRecoilMultiplier, t);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        // Shows the downward full-recoil cone (green) and its falloff band (yellow).
+        const float gizmoLength = 1.5f;
+        Vector3 origin = movementController != null ? movementController.transform.position : transform.position;
+        float halfCone = downwardFullRecoilAngle * 0.5f;
+        float outer = halfCone + downwardRecoilFalloffAngle;
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawLine(origin, origin + Quaternion.Euler(0f, 0f, halfCone) * Vector3.down * gizmoLength);
+        Gizmos.DrawLine(origin, origin + Quaternion.Euler(0f, 0f, -halfCone) * Vector3.down * gizmoLength);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(origin, origin + Quaternion.Euler(0f, 0f, outer) * Vector3.down * gizmoLength);
+        Gizmos.DrawLine(origin, origin + Quaternion.Euler(0f, 0f, -outer) * Vector3.down * gizmoLength);
     }
 }
 
