@@ -3,7 +3,12 @@ guid: 1524367ad5643b546ae939599580d67d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bridge
+    second: {fileID: 2100000, guid: 4b370b7add6b9fb44907ee03cd92cee0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
