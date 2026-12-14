@@ -9,10 +9,33 @@ public class PlayerAnimatorHelper : MonoBehaviour
     private static readonly int JumpStateHash = Animator.StringToHash("Base Layer.InAir.Jump");
     private static readonly int IsGroundedHash = Animator.StringToHash("isGrounded");
     private static readonly int IsWallSlidingHash = Animator.StringToHash("isWallSliding");
+    private static readonly int IsDrawingInPlaceHash = Animator.StringToHash("isDrawingInPlace");
+    // Slower than this counts as standing still.
+    private const float MinMoveSpeed = 0.01f;
 
     [Header("References")]
     [SerializeField] private BasicMovementController2D movementController;
     [SerializeField] private Animator animator;
+    [Tooltip("Supplies the charging state. Found in children when empty.")]
+    [SerializeField] private BowCombat bowCombat;
+
+    [Header("Timing")]
+    [Tooltip("Seconds the walk cycle keeps playing after the player stops, so quick taps and turns don't flicker to idle.")]
+    [SerializeField, Min(0f)] private float idleDelay = 0.1f;
+    [Tooltip("Seconds the standing bow pose stays after the shot, so the release is visible and recoil doesn't show as running.")]
+    [SerializeField, Min(0f)] private float releaseHoldTime = 0.25f;
+    [Tooltip("Seconds the player has to cling to a wall before the wall slide pose shows, so brushing a wall doesn't trigger it. Only the visuals wait; sliding and wall jumping work right away.")]
+    [SerializeField, Min(0f)] private float wallSlideDelay = 0.15f;
+
+    private float lastWalkVelocityX;
+    private float lastWalkTime = float.NegativeInfinity;
+    private float lastChargeTime = float.NegativeInfinity;
+    private float wallSlideStartTime;
+
+    /// <summary>True once the current wall slide has lasted long enough for its pose to show.</summary>
+    public bool IsWallSlideShown => movementController != null
+        && movementController.IsState(MotorState.WallSliding)
+        && Time.time - wallSlideStartTime >= wallSlideDelay;
 
     private void Awake()
     {
@@ -22,10 +45,15 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (animator == null)
             animator = GetComponent<Animator>();
 
+        if (bowCombat == null)
+            bowCombat = GetComponentInChildren<BowCombat>();
+
         if (movementController == null)
             Debug.LogError("PlayerAnimatorHelper: No BasicMovementController2D found.", this);
         if (animator == null)
             Debug.LogError("PlayerAnimatorHelper: No Animator found.", this);
+        if (bowCombat == null)
+            Debug.LogError("PlayerAnimatorHelper: No BowCombat found, the standing charge pose won't play.", this);
     }
 
     private void OnEnable()
@@ -33,7 +61,6 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (movementController != null)
             movementController.OnJump += onJump;
         movementController.OnWallSliding += onWallSlide;
-        movementController.OnWallSlidingEnd += onWallSlideEnd;
     }
 
     private void OnDisable()
@@ -41,7 +68,6 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (movementController != null)
             movementController.OnJump -= onJump;
         movementController.OnWallSliding -= onWallSlide;
-        movementController.OnWallSlidingEnd -= onWallSlideEnd;
     }
 
     private void Update()
@@ -50,7 +76,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
 
         // Pass velocity floats
         Vector3 vel = movementController.InputVelocity;
-        animator.SetFloat("MoveX", vel.x);
+        animator.SetFloat("MoveX", GetBufferedMoveX(vel.x));
         animator.SetFloat("MoveY", vel.y);
 
         // Compute jump/fall booleans from the controller
@@ -62,7 +88,48 @@ public class PlayerAnimatorHelper : MonoBehaviour
         // Set grounded state directly from the controller
         bool grounded = movementController.IsOnGround();
         animator.SetBool(IsGroundedHash, grounded);
+        animator.SetBool(IsDrawingInPlaceHash, IsDrawingInPlace(grounded));
+        animator.SetBool(IsWallSlidingHash, IsWallSlideShown);
+    }
 
+    /// <summary>
+    /// Velocity for the idle/walk blend. The controller stops dead when the keys are let go, so for a
+    /// moment after walking the last walking speed is passed on instead of 0. Only walking by input
+    /// starts that delay, not recoil or knockback.
+    /// </summary>
+    private float GetBufferedMoveX(float velocityX)
+    {
+        if (Mathf.Abs(velocityX) > MinMoveSpeed)
+        {
+            if (movementController.MoveInput.x != 0f)
+            {
+                lastWalkVelocityX = velocityX;
+                lastWalkTime = Time.time;
+            }
+            return velocityX;
+        }
+
+        return IsInIdleDelay() ? lastWalkVelocityX : velocityX;
+    }
+
+    private bool IsInIdleDelay() => Time.time - lastWalkTime < idleDelay;
+
+    /// <summary>
+    /// True while the bow is drawn (and shortly after the shot) with the player standing on the ground.
+    /// Goes by input rather than velocity, so the recoil push doesn't cut the pose short.
+    /// </summary>
+    private bool IsDrawingInPlace(bool grounded)
+    {
+        bool charging = bowCombat != null && bowCombat.IsCharging;
+        if (charging)
+            lastChargeTime = Time.time;
+
+        return grounded
+            && (charging || Time.time - lastChargeTime < releaseHoldTime)
+            && movementController.MoveInput.x == 0f
+            && !IsInIdleDelay()
+            && !movementController.IsSliding
+            && !movementController.IsState(MotorState.Dashing);
     }
 
     /// <summary>
@@ -75,21 +142,16 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (animator == null) return;
 
         // The controller can still report ground contact until its next move; clear it so the
-        // Jump state's "isGrounded" exit doesn't bounce straight back to MoveBlend.
+        // Jump state's ground exits don't bounce straight back to MoveBlend or StandCharge.
         animator.SetBool(IsGroundedHash, false);
+        animator.SetBool(IsDrawingInPlaceHash, false);
+        animator.SetBool(IsWallSlidingHash, false);
         animator.Play(JumpStateHash, 0, 0f);
     }
 
     private void onWallSlide(int Facing)
     {
-        if (animator == null) return;
-        animator.SetBool(IsWallSlidingHash, true);
-    }
-
-    private void onWallSlideEnd()
-    {
-        if (animator == null) return;
-        animator.SetBool(IsWallSlidingHash, false);
+        wallSlideStartTime = Time.time;
     }
 
 }
