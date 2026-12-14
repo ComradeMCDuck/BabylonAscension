@@ -368,6 +368,9 @@ namespace DYP
         private Vector3 m_Velocity;
         public Vector3 InputVelocity { get { return m_Velocity; } }
 
+        /// <summary>Movement axis currently held, as last passed to InputMovement. Unlike InputVelocity, not affected by recoil or knockback.</summary>
+        public Vector2 MoveInput { get { return m_InputBuffer.Input; } }
+
         /// <summary>
         /// Horizontal speed for a full movement input (EntityData.speed). AI that wants an exact speed (e.g. a boss charge)
         /// passes speed / MoveSpeed to InputMovement.
