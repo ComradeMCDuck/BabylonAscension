@@ -11,9 +11,7 @@ using System.Collections;
 /// </summary>
 public class SplineFollowOnClick : MonoBehaviour
 {
-    [Header("Audio")]
-    [SerializeField] private AudioClip buttonClickSound; // sound to play on button click
-    [SerializeField] private AudioClip buttonHoverSound; // sound to play on button hover
+    // Button sounds come from a SoundPlayer on the button (wired in its OnClick / Event Trigger).
 
     [Header("UI")]
     public Button triggerButton;          // The “Play” button
@@ -46,23 +44,12 @@ public class SplineFollowOnClick : MonoBehaviour
         // Wire up the button
         triggerButton.onClick.AddListener(OnButtonClicked);
     }
-    public void PlayHoverSound()
-    {
-        AudioManager.instance?.PlayOneShot(buttonHoverSound);
-    }
-
-    public void PlayClickSound()
-    {
-        AudioManager.instance?.PlayOneShot(buttonClickSound);
-    }
-
     public void CallOnButtonClicked()
     {
         OnButtonClicked();   // calls the private logic
     }
     private void OnButtonClicked()
     {
-        AudioManager.instance?.PlayOneShot(buttonClickSound);
         // Resolve a target at runtime if it hasn’t been assigned yet
         if (trackingTarget == null)
         {

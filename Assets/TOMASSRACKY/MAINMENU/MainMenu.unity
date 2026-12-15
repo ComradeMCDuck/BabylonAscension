@@ -119,50 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &251154606
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 251154607}
-  - component: {fileID: 251154608}
-  m_Layer: 0
-  m_Name: AudioManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &251154607
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 251154606}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1403868645}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &251154608
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 251154606}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5e31fbb0a0ef39e4981688e7aa222290, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
 --- !u!1 &411285765
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,7 +132,8 @@ GameObject:
   - component: {fileID: 411285768}
   - component: {fileID: 411285767}
   - component: {fileID: 411285770}
-  - component: {fileID: 411285771}
+  - component: {fileID: 411285772}
+  - component: {fileID: 411285773}
   m_Layer: 5
   m_Name: Button
   m_TagString: Untagged
@@ -247,6 +204,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 411285772}
+        m_TargetAssemblyTypeName: SoundPlayer, Assembly-CSharp
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 411285770}
         m_TargetAssemblyTypeName: SplineFollowOnClick, Assembly-CSharp
         m_MethodName: CallOnButtonClicked
@@ -321,8 +290,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 403cea85aa781064482cb8da15a67aa5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplineFollowOnClick
-  buttonClickSound: {fileID: 8300000, guid: 4957fc71c9da9a542bae600de2aaa5ef, type: 3}
-  buttonHoverSound: {fileID: 8300000, guid: c9dc5f2a4945aa14fb661ea77cfc9a21, type: 3}
   triggerButton: {fileID: 411285767}
   virtCam: {fileID: 1743199121}
   trackingTarget: {fileID: 1498051993}
@@ -333,7 +300,22 @@ MonoBehaviour:
   rotationSmoothTime: 0.5
   anim: {fileID: 1743199123}
   dollyClipState: DollyMove
---- !u!114 &411285771
+--- !u!114 &411285772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 411285765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f90dccef7e69cb045a0e85a17917cafe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundPlayer
+  sound:
+    name: UIClick
+  playOnEnable: 0
+--- !u!114 &411285773
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -350,32 +332,16 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 411285770}
-          m_TargetAssemblyTypeName: SplineFollowOnClick, Assembly-CSharp
-          m_MethodName: PlayHoverSound
-          m_Mode: 1
+        - m_Target: {fileID: 411285772}
+          m_TargetAssemblyTypeName: SoundPlayer, Assembly-CSharp
+          m_MethodName: PlaySound
+          m_Mode: 5
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
-            m_StringArgument: 
-            m_BoolArgument: 0
-          m_CallState: 2
-  - eventID: 4
-    callback:
-      m_PersistentCalls:
-        m_Calls:
-        - m_Target: {fileID: 411285770}
-          m_TargetAssemblyTypeName: SplineFollowOnClick, Assembly-CSharp
-          m_MethodName: PlayClickSound
-          m_Mode: 1
-          m_Arguments:
-            m_ObjectArgument: {fileID: 0}
-            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-            m_IntArgument: 0
-            m_FloatArgument: 0
-            m_StringArgument: 
+            m_StringArgument: UIHover
             m_BoolArgument: 0
           m_CallState: 2
 --- !u!1 &436111450
@@ -1225,17 +1191,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 3035681443252321365, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 251154607}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
---- !u!4 &1403868645 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3035681443252321365, guid: 9df24ad72676a684d85119b432d76bb9, type: 3}
-  m_PrefabInstance: {fileID: 1403868644}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1478183910
 GameObject:
   m_ObjectHideFlags: 0
