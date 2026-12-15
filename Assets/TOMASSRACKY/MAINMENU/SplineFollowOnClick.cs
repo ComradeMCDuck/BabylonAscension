@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using Unity.Cinemachine;
 using System.Collections;
-using FMODUnity;
 
 /// <summary>
 /// Put this script on any GameObject (often the same as the UI Button).
@@ -13,8 +12,8 @@ using FMODUnity;
 public class SplineFollowOnClick : MonoBehaviour
 {
     [Header("Audio")]
-    [SerializeField] private EventReference buttonClickSound; // FMOD sound to play on button click
-    [SerializeField] private EventReference buttonHoverSound; // FMOD sound to play on button hover
+    [SerializeField] private AudioClip buttonClickSound; // sound to play on button click
+    [SerializeField] private AudioClip buttonHoverSound; // sound to play on button hover
 
     [Header("UI")]
     public Button triggerButton;          // The “Play” button
@@ -49,12 +48,12 @@ public class SplineFollowOnClick : MonoBehaviour
     }
     public void PlayHoverSound()
     {
-        AudioManager.instance.PlayOneShot(buttonHoverSound, transform.position);
+        AudioManager.instance?.PlayOneShot(buttonHoverSound);
     }
 
     public void PlayClickSound()
     {
-        AudioManager.instance.PlayOneShot(buttonClickSound, transform.position);
+        AudioManager.instance?.PlayOneShot(buttonClickSound);
     }
 
     public void CallOnButtonClicked()
@@ -63,7 +62,7 @@ public class SplineFollowOnClick : MonoBehaviour
     }
     private void OnButtonClicked()
     {
-        AudioManager.instance.PlayOneShot(buttonClickSound, transform.position);
+        AudioManager.instance?.PlayOneShot(buttonClickSound);
         // Resolve a target at runtime if it hasn’t been assigned yet
         if (trackingTarget == null)
         {
