@@ -10,6 +10,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
     private static readonly int IsGroundedHash = Animator.StringToHash("isGrounded");
     private static readonly int IsWallSlidingHash = Animator.StringToHash("isWallSliding");
     private static readonly int IsDrawingInPlaceHash = Animator.StringToHash("isDrawingInPlace");
+    private static readonly int IsDashingHash = Animator.StringToHash("isDashing");
     // Slower than this counts as standing still.
     private const float MinMoveSpeed = 0.01f;
 
@@ -31,6 +32,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
     private float lastWalkTime = float.NegativeInfinity;
     private float lastChargeTime = float.NegativeInfinity;
     private float wallSlideStartTime;
+    private float OnDashStay;
 
     /// <summary>True once the current wall slide has lasted long enough for its pose to show.</summary>
     public bool IsWallSlideShown => movementController != null
@@ -61,6 +63,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (movementController != null)
             movementController.OnJump += onJump;
         movementController.OnWallSliding += onWallSlide;
+        movementController.OnDash += onDash;
     }
 
     private void OnDisable()
@@ -68,6 +71,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (movementController != null)
             movementController.OnJump -= onJump;
         movementController.OnWallSliding -= onWallSlide;
+        movementController.OnDash -= onDash;
     }
 
     private void Update()
@@ -146,6 +150,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
         animator.SetBool(IsGroundedHash, false);
         animator.SetBool(IsDrawingInPlaceHash, false);
         animator.SetBool(IsWallSlidingHash, false);
+        animator.SetBool(IsDashingHash, false);
         animator.Play(JumpStateHash, 0, 0f);
     }
 
@@ -154,4 +159,8 @@ public class PlayerAnimatorHelper : MonoBehaviour
         wallSlideStartTime = Time.time;
     }
 
+    private void onDash(int Facing)
+    {
+        OnDashStay = Time.time;
+    }
 }
