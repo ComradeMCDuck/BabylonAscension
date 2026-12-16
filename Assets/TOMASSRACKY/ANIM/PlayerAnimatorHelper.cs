@@ -32,7 +32,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
     private float lastWalkTime = float.NegativeInfinity;
     private float lastChargeTime = float.NegativeInfinity;
     private float wallSlideStartTime;
-    private float OnDashStay;
+    private float dashProgress;
 
     /// <summary>True once the current wall slide has lasted long enough for its pose to show.</summary>
     public bool IsWallSlideShown => movementController != null
@@ -63,7 +63,9 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (movementController != null)
             movementController.OnJump += onJump;
         movementController.OnWallSliding += onWallSlide;
+
         movementController.OnDash += onDash;
+        movementController.OnDashEnd += onDashEnd;
     }
 
     private void OnDisable()
@@ -71,7 +73,9 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (movementController != null)
             movementController.OnJump -= onJump;
         movementController.OnWallSliding -= onWallSlide;
+
         movementController.OnDash -= onDash;
+        movementController.OnDashEnd -= onDashEnd;
     }
 
     private void Update()
@@ -159,8 +163,23 @@ public class PlayerAnimatorHelper : MonoBehaviour
         wallSlideStartTime = Time.time;
     }
 
-    private void onDash(int Facing)
+    private void onDash(int facing)
     {
-        OnDashStay = Time.time;
+        if (animator == null) return;
+
+        animator.SetBool(IsDashingHash, true);
+
+        // Optional: pass dash direction to the Animator.
+        animator.SetInteger("DashDirection", facing);
+    }
+
+    private void onDashEnd()
+    {
+        if (animator == null) return;
+
+        animator.SetBool(IsDashingHash, false);
+        animator.SetFloat("DashProgress", 0f);
+
+        dashProgress = 0f;
     }
 }
