@@ -170,7 +170,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
         animator.SetBool(IsDashingHash, true);
 
         // Optional: pass dash direction to the Animator.
-        animator.SetInteger("DashDirection", facing);
+        //animator.SetInteger("DashDirection", facing);
     }
 
     private void onDashEnd()
@@ -178,7 +178,7 @@ public class PlayerAnimatorHelper : MonoBehaviour
         if (animator == null) return;
 
         animator.SetBool(IsDashingHash, false);
-        animator.SetFloat("DashProgress", 0f);
+        //animator.SetFloat("DashProgress", 0f);
 
         dashProgress = 0f;
     }
