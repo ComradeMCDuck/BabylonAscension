@@ -925,6 +925,7 @@ MonoBehaviour:
   aimCamera: {fileID: 0}
   spriteVisual: {fileID: 7664295490018543239}
   movementController: {fileID: 0}
+  animatorHelper: {fileID: 0}
 --- !u!114 &7189589638907935899
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -966,6 +967,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimatorHelper
   movementController: {fileID: 5143643343682009756}
   animator: {fileID: 7487572580236149384}
+  bowCombat: {fileID: 0}
+  idleDelay: 0.1
+  releaseHoldTime: 0.25
+  wallSlideDelay: 0.15
 --- !u!114 &1219021129968974367
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1048,7 +1053,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99a96659f3a87f6419d732c4440a574f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteGlow
-  selfIllumination: 0.85
+  selfIllumination: 1
   glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
   glowSize: 0
   includeChildren: 1

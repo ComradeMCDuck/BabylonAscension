@@ -740,6 +740,7 @@ MonoBehaviour:
   idleThreshold: 0.1
   chargeAttack: {fileID: 0}
   chargingParameter: Charging
+  stunnedParameter: Stunned
 --- !u!114 &1792380390205754269
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -795,7 +796,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99a96659f3a87f6419d732c4440a574f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteGlow
-  selfIllumination: 0.85
+  selfIllumination: 1
   glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
   glowSize: 0
   includeChildren: 1

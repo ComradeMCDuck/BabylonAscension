@@ -11,6 +11,7 @@
 //   #define TOWER_NEEDS_UV2             dynamic lightmap UV
 //   #define TOWER_NEEDS_POSITION_OLD    previous-frame position (skinned motion vectors)
 //   #define TOWER_NEEDS_COLOR           vertex color
+//   #define TOWER_NEEDS_OUTLINE_NORMAL  smoothed outline normal from UV3 (bent as a normal; zero = not baked)
 //   #define TOWER_NEEDS_SKINNING        sprite skinning weights/indices (consumed in the vertex stage)
 //   #define TOWER_HAS_PRE_VERTEX        pass implements void TowerPreVertex(inout TowerVertexInput v)
 //   #define TOWER_PASS_BENDS_ITSELF     domain does not bend; pass vertex does it (motion vectors)
@@ -44,6 +45,9 @@ struct TowerVertexInput
 #if defined(TOWER_NEEDS_COLOR)
     float4 color        : COLOR;
 #endif
+#if defined(TOWER_NEEDS_OUTLINE_NORMAL)
+    float3 outlineNormalOS : TEXCOORD3;
+#endif
 #if defined(TOWER_NEEDS_SKINNING)
     float4 weights      : BLENDWEIGHTS;
     uint4  indices      : BLENDINDICES;
@@ -74,6 +78,9 @@ struct TowerControlPoint
 #if defined(TOWER_NEEDS_COLOR)
     float4 color        : COLOR;
 #endif
+#if defined(TOWER_NEEDS_OUTLINE_NORMAL)
+    float3 outlineNormalOS : TEXCOORD3;
+#endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -86,6 +93,9 @@ struct TowerTessFactors
 // Flat world position of the vertex currently being finished. Lets a pass look up
 // data that lives in flat space (e.g. 2D light textures) after the bend.
 static float3 _TowerFlatPositionWS;
+
+// Squared length below which an outline normal counts as "not baked" (a mesh without UV3 reads zero).
+#define TOWER_OUTLINE_NORMAL_MIN_SQR 1e-4
 
 // Instance must already be set up (UNITY_SETUP_INSTANCE_ID).
 void TowerBendControlPoint(inout TowerControlPoint cp)
@@ -101,6 +111,15 @@ void TowerBendControlPoint(inout TowerControlPoint cp)
 #if defined(TOWER_NEEDS_TANGENT)
     float3 tangentWS = TransformObjectToWorldDir(cp.tangentOS.xyz);
     cp.tangentOS.xyz = TransformWorldToObjectDir(TowerBendDirection(tangentWS, flatWS, _TowerBend));
+#endif
+#if defined(TOWER_NEEDS_OUTLINE_NORMAL)
+    // Keep a missing (zero) outline normal at zero: TowerBendNormal would normalize it into NaN,
+    // and the outline pass needs the zero to know it should fall back to the regular normal.
+    if (dot(cp.outlineNormalOS, cp.outlineNormalOS) > TOWER_OUTLINE_NORMAL_MIN_SQR)
+    {
+        float3 outlineNormalWS = TransformObjectToWorldNormal(cp.outlineNormalOS);
+        cp.outlineNormalOS = TransformWorldToObjectNormal(TowerBendNormal(outlineNormalWS, flatWS, _TowerBend));
+    }
 #endif
 
     cp.positionWS = bentWS;

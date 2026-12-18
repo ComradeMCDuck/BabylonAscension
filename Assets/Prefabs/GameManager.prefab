@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5900401287805356401}
   - component: {fileID: 7246813590274615803}
   - component: {fileID: 202055515897592560}
+  - component: {fileID: 6184027735519630412}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -117,3 +118,17 @@ MonoBehaviour:
   occlusionProbeRadius: 6
   fadeSpeed: 4
   showInSceneView: 0
+--- !u!114 &6184027735519630412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3583520741389456772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ec465335e3c42c0b0a8872aed84539e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TowerOutline
+  color: {r: 0, g: 0, b: 0, a: 1}
+  width: 2

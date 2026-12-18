@@ -202,6 +202,58 @@ Shader "TowerBend/Lit"
             ENDHLSL
         }
 
+        // Toon outline (inverted hull, see TowerOutline.hlsl). SRPDefaultUnlit is drawn by URP's
+        // opaque pass next to UniversalForward (and by the forward-only pass in deferred).
+        // Width and colour are globals from TowerOutline.cs, so the SRP Batcher stays compatible.
+        Pass
+        {
+            Name "Outline"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+
+            Cull Front
+            ZWrite On
+            ZTest LEqual
+
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma require tessellation tessHW
+
+            #pragma vertex TowerTessVertex
+            #pragma hull TowerTessHull
+            #pragma domain TowerTessDomain
+            #pragma fragment TowerOutlineFragment
+
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
+
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+
+            #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+
+            #define TOWER_NEEDS_NORMAL
+            #define TOWER_NEEDS_OUTLINE_NORMAL
+            #include "TowerTessellation.hlsl"
+            #include "TowerOutline.hlsl"
+
+            Attributes TowerToAttributes(TowerControlPoint cp)
+            {
+                Attributes a = (Attributes)0;
+                a.positionOS = cp.positionOS;
+                a.normalOS = cp.normalOS;
+                a.outlineNormalOS = cp.outlineNormalOS;
+                a.texcoord = cp.uv0;
+                UNITY_TRANSFER_INSTANCE_ID(cp, a);
+                return a;
+            }
+
+            #define TOWER_PASS_VERTEX TowerOutlineVertex
+            #include "TowerTessellationStages.hlsl"
+            ENDHLSL
+        }
+
         Pass
         {
             Name "ShadowCaster"

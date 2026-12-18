@@ -43,6 +43,9 @@ TowerControlPoint TowerTessVertex(TowerVertexInput v)
 #if defined(TOWER_NEEDS_COLOR)
     cp.color = v.color;
 #endif
+#if defined(TOWER_NEEDS_OUTLINE_NORMAL)
+    cp.outlineNormalOS = v.outlineNormalOS;
+#endif
     return cp;
 }
 
@@ -119,6 +122,9 @@ Varyings TowerTessDomain(TowerTessFactors factors, OutputPatch<TowerControlPoint
 #endif
 #if defined(TOWER_NEEDS_COLOR)
     TOWER_BARY(color);
+#endif
+#if defined(TOWER_NEEDS_OUTLINE_NORMAL)
+    TOWER_BARY(outlineNormalOS);
 #endif
 
     return TowerFinishVertex(cp);
