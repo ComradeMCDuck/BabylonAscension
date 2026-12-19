@@ -3,7 +3,17 @@ guid: 5981b86a26de711478f39f390ea3d878
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Nika_Arch
+    second: {fileID: 2100000, guid: 90143df7f449d3543816b6f02add8a7c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Walls
+    second: {fileID: 2100000, guid: b30bc2909f833f94792827c1ec6e22c6, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -85,7 +85,7 @@ public class DontRespawn : MonoBehaviour
     /// <summary>
     /// A scene change destroys and disables everything too, and that must not count as the player removing it.
     /// </summary>
-    private bool IsSceneClosing() => SceneLoader.IsTransitioning || !gameObject.scene.isLoaded;
+    private bool IsSceneClosing() => SceneLoader.IsLeavingScene || !gameObject.scene.isLoaded;
 
 #if UNITY_EDITOR
     /// <summary>

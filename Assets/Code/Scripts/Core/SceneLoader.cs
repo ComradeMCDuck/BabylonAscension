@@ -6,9 +6,10 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The one place that changes scenes: level exits, death respawns and menu buttons all go through here, so every
-/// switch looks the same (freeze time, fade to black, load, fade back in). It lives on the GameManager prefab in
-/// levels; menu scenes can use it on its own. The new scene's loader picks up the black screen and frozen time
-/// from static state, because this object is destroyed with the old scene.
+/// switch looks the same: freeze time, fade to black, load, then in the new scene run time again while still
+/// black (so the player lands), and fade in with time running. It lives on
+/// the GameManager prefab in levels; menu scenes can use it on its own. The new scene's loader picks up the black
+/// screen from static state, because this object is destroyed with the old scene.
 /// UI buttons: wire OnClick to <see cref="LoadScene"/>, <see cref="ReloadScene"/>, <see cref="LoadNextScene"/>,
 /// <see cref="LoadMainMenu"/> or <see cref="QuitGame"/>.
 /// </summary>
@@ -28,10 +29,22 @@ public class SceneLoader : MonoBehaviour
     [Tooltip("Seconds the screen stays fully black before the next scene loads.")]
     [SerializeField, Min(0f)] private float blackScreenDuration = 0.25f;
 
+    [Header("Arrival")]
+    [Tooltip("Seconds the new scene runs, with time going, behind the black screen before it fades in. Lets the player land on the ground before being seen.")]
+    [SerializeField, Min(0f)] private float arrivalHoldDuration = 0.2f;
+
     /// <summary>The loader of the current scene, or null if the scene has none.</summary>
     public static SceneLoader Instance { get; private set; }
-    /// <summary>True from the start of a fade-out until the next scene has faded back in. Time is frozen meanwhile.</summary>
+    /// <summary>
+    /// True from the start of a fade-out until the next scene has faded back in. Time is frozen while leaving, and
+    /// runs again during the arrival (behind the black screen and through the fade-in).
+    /// </summary>
     public static bool IsTransitioning { get; private set; }
+    /// <summary>
+    /// True from the start of a fade-out until the new scene has started. Objects destroyed meanwhile are being
+    /// unloaded, not removed by the player.
+    /// </summary>
+    public static bool IsLeavingScene { get; private set; }
     /// <summary>
     /// The <see cref="SpawnPoint"/> id the player should appear at in the current scene, or null for the scene's
     /// default spawn. It is kept when the scene reloads, so dying respawns the player where they entered the level.
@@ -46,6 +59,8 @@ public class SceneLoader : MonoBehaviour
 
     private GameManager gameManager;
     private Coroutine routine;
+    // True while this scene is arriving (black hold and fade-in). A new load may interrupt it, e.g. a death.
+    private bool arriving;
     // Set once SceneManager.LoadScene is called. From then on this object is about to be destroyed and must
     // leave the static transition state alone for the next scene's loader.
     private bool loadIssued;
@@ -55,6 +70,7 @@ public class SceneLoader : MonoBehaviour
     {
         Instance = null;
         IsTransitioning = false;
+        IsLeavingScene = false;
         ArrivalSpawnId = null;
         restoreTimeScale = 1f;
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -77,6 +93,7 @@ public class SceneLoader : MonoBehaviour
 
         Debug.LogWarning($"Scene '{scene.name}' has no SceneLoader, so it was shown without a fade-in. Add the GameManager prefab or a SceneLoader to it.");
         IsTransitioning = false;
+        IsLeavingScene = false;
         Time.timeScale = restoreTimeScale;
     }
 
@@ -162,18 +179,29 @@ public class SceneLoader : MonoBehaviour
     /// <param name="dropRemovals">True for a death, a restart or the main menu: this visit's removals are dropped instead of kept.</param>
     private bool TryLoadScene(string scene, string spawnId, bool dropRemovals)
     {
-        if (!isActiveAndEnabled || IsTransitioning) return false;
+        // An arrival can be cut short (dying while fading in); any other transition can't.
+        if (!isActiveAndEnabled || (IsTransitioning && !arriving)) return false;
         if (string.IsNullOrEmpty(scene) || !Application.CanStreamedLevelBeLoaded(scene))
         {
             Debug.LogError($"Can't load scene '{scene}'. Check the name and that it is in File > Build Profiles > Scene List.", this);
             return false;
         }
 
-        // Read before TransitionStarted, which makes GameManager drop its paused state.
-        restoreTimeScale = gameManager != null ? gameManager.GameplayTimeScale : Time.timeScale;
-        if (restoreTimeScale <= 0f) restoreTimeScale = 1f;
+        if (arriving)
+        {
+            // restoreTimeScale still holds the value from the previous transition; the fade continues from where it is.
+            if (routine != null) StopCoroutine(routine);
+            arriving = false;
+        }
+        else
+        {
+            // Read before TransitionStarted, which makes GameManager drop its paused state.
+            restoreTimeScale = gameManager != null ? gameManager.GameplayTimeScale : Time.timeScale;
+            if (restoreTimeScale <= 0f) restoreTimeScale = 1f;
+        }
 
         IsTransitioning = true;
+        IsLeavingScene = true;
         Time.timeScale = 0f;
         TransitionStarted?.Invoke();
         routine = StartCoroutine(FadeOutAndLoad(scene, spawnId, dropRemovals));
@@ -221,12 +249,21 @@ public class SceneLoader : MonoBehaviour
 
     private IEnumerator FinishArrival()
     {
-        // Let the new scene's objects finish Start (GameManager moves the player to the spawn) before revealing it.
+        arriving = true;
+        // Let the new scene's objects finish Start (GameManager moves the player to the spawn) before time runs.
         yield return null;
+        // The old scene is gone by now, so from here on a destroyed object was removed in play.
+        IsLeavingScene = false;
+        // Time runs behind the black screen and through the fade-in, so the player is already standing when seen.
+        Time.timeScale = restoreTimeScale;
+
+        if (arrivalHoldDuration > 0f)
+            yield return new WaitForSecondsRealtime(arrivalHoldDuration);
+
         yield return FadeTo(0f);
         routine = null;
+        arriving = false;
         IsTransitioning = false;
-        Time.timeScale = restoreTimeScale;
     }
 
     private IEnumerator FadeTo(float target)
@@ -258,6 +295,8 @@ public class SceneLoader : MonoBehaviour
         {
             StopCoroutine(routine);
             IsTransitioning = false;
+            IsLeavingScene = false;
+            arriving = false;
             Time.timeScale = restoreTimeScale;
             SetFade(0f);
         }
