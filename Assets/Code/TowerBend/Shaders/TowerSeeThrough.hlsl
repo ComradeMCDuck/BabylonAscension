@@ -85,8 +85,8 @@ float2 TowerWorldToPixel(float3 positionWS)
     return (ndc * 0.5 + 0.5) * _ScaledScreenParams.xy;
 }
 
-// Call first thing in a fragment function with the SV_Position input.
-void TowerSeeThroughClip(float4 svPosition)
+// Shared by both entry points below. outlineHull = true for the toon outline's inverted hull.
+void TowerSeeThroughClipImpl(float4 svPosition, bool outlineHull)
 {
     float strength = _TowerSeeThroughTarget.w;
     if (strength <= 0.0)
@@ -97,9 +97,21 @@ void TowerSeeThroughClip(float4 svPosition)
     if (targetDepth <= 0.0)
         return; // target behind the camera
 
-    // Only surfaces in front of the target (by at least the depth offset) are cut.
     float fragDepth = TowerFragmentEyeDepth(svPosition);
-    float inFront = saturate((targetDepth - _TowerSeeThroughShape.w - fragDepth) / TOWER_SEE_THROUGH_DEPTH_FADE);
+    float inFront;
+    if (outlineHull)
+    {
+        // The hull is the object's BACK faces, so it lies deeper than the front faces that were cut
+        // and would get a weaker cut (or none past the depth offset), filling the hole with outline
+        // colour. Cutting it at full strength whenever it is in front of the target makes its cut
+        // cover every pixel cut from the front faces (same dither threshold, lower opacity).
+        inFront = fragDepth < targetDepth ? 1.0 : 0.0;
+    }
+    else
+    {
+        // Only surfaces in front of the target (by at least the depth offset) are cut.
+        inFront = saturate((targetDepth - _TowerSeeThroughShape.w - fragDepth) / TOWER_SEE_THROUGH_DEPTH_FADE);
+    }
     if (inFront <= 0.0)
         return;
 
@@ -110,6 +122,18 @@ void TowerSeeThroughClip(float4 svPosition)
 
     float opacity = lerp(1.0, saturate(_TowerSeeThroughShape.z), inside * inFront * strength);
     clip(opacity - TowerSeeThroughThreshold((uint2)svPosition.xy));
+}
+
+// Call first thing in a fragment function with the SV_Position input.
+void TowerSeeThroughClip(float4 svPosition)
+{
+    TowerSeeThroughClipImpl(svPosition, false);
+}
+
+// Variant for the toon outline pass (TowerOutline.hlsl), see TowerSeeThroughClipImpl.
+void TowerSeeThroughClipOutline(float4 svPosition)
+{
+    TowerSeeThroughClipImpl(svPosition, true);
 }
 
 #endif // TOWER_SEE_THROUGH_INCLUDED
