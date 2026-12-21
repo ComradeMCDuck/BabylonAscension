@@ -93,9 +93,6 @@ MonoBehaviour:
   fadeDuration: 0.5
   blackScreenDuration: 0.25
   arrivalHoldDuration: 0.4
-  loadingIndicator: {fileID: 0}
-  shaderWarmup: []
-  warmupVariantsPerFrame: 16
 --- !u!114 &202055515897592560
 MonoBehaviour:
   m_ObjectHideFlags: 0

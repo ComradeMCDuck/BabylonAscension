@@ -100,7 +100,7 @@ half4 TowerOutlineFragment(Varyings input) : SV_Target
     clip(-1.0);
 #endif
 
-    TowerSeeThroughClip(input.positionCS);
+    TowerSeeThroughClipOutline(input.positionCS);
 
 #if defined(_ALPHATEST_ON)
     half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a;
