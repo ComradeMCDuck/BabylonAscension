@@ -16,10 +16,10 @@ RenderSettings:
   serializedVersion: 10
   m_Fog: 1
   m_FogColor: {r: 0.3529412, g: 0.4509804, b: 0.4, a: 1}
-  m_FogMode: 2
+  m_FogMode: 3
   m_FogDensity: 0.004
   m_LinearFogStart: 0
-  m_LinearFogEnd: 21.7
+  m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.7254902, g: 0.6627451, b: 0.5372549, a: 1}
   m_AmbientEquatorColor: {r: 0.29411766, g: 0.23921569, b: 0.15686275, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
