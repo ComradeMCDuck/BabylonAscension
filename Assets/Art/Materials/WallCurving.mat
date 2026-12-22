@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Wall
+  m_Name: WallCurving
   m_Shader: {fileID: 4800000, guid: 017d035c3dc1549969bcd7df4aa7a5cf, type: 3}
   m_Parent: {fileID: 2100000, guid: be800ed8aa62e4446858ab330eaa8e86, type: 2}
   m_ModifiedSerializedProperties: 0
