@@ -47,7 +47,7 @@ MonoBehaviour:
   newWindowWidth: 4
   newWindowHeight: 4
   newWindowSill: 12
-  extrudeDistance: 1
+  extrudeDistance: 0.5
   extrudeIndividual: 0
   defaultModelStaticFlags: 87
   autoLightmapUVs: 1
