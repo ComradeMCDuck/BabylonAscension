@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4700359667200740733}
   - component: {fileID: -6273787246619164690}
   - component: {fileID: 1235554101428106126}
+  - component: {fileID: 3599959452663893702}
   m_Layer: 8
   m_Name: Genii
   m_TagString: Untagged
@@ -172,3 +173,22 @@ MonoBehaviour:
   glowColor: {r: 1, g: 0.85, b: 0.5, a: 0.6}
   glowSize: 0
   includeChildren: 1
+--- !u!114 &3599959452663893702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5831294142424740042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cf5d27ae794ebd4983be8f3847ea24e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DontRespawn
+  rememberWhenRemoved: 1
+  persistence: 1
+  removeOnLoad: 0
+  onLoadedRemembered:
+    m_PersistentCalls:
+      m_Calls: []
+  id: 7024f5bd5e4643c0b33c94610797e577

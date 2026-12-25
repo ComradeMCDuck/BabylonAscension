@@ -39,8 +39,8 @@ MonoBehaviour:
   portalEffect: {fileID: 0}
   portalColor: {r: 0.6, g: 0.3, b: 1, a: 0.85}
   explosionRadius: 1.5
-  explosionCenterDamage: 40
-  explosionEdgeDamage: 30
+  explosionCenterDamage: 30
+  explosionEdgeDamage: 15
   explosionCenterKnockback: 20
   explosionEdgeKnockback: 10
   explosionEffect: {fileID: 5223890983387936039, guid: 36ccac9a724d41d4ea0acc06cdc3ddf7, type: 3}
