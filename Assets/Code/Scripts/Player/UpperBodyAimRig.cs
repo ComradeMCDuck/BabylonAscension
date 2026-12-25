@@ -138,6 +138,8 @@ public class UpperBodyAimRig : MonoBehaviour
     public float DrawAmount => drawAmount;
     /// <summary>The bone aiming starts from (the bow arm's shoulder). Give it to BowCombat as Aim Origin.</summary>
     public Transform AimOrigin => bowChain != null ? bowChain.transforms[0] : null;
+    /// <summary>The draw arm's hand (its IK effector). Final for the frame after the post-IK pass (order 0).</summary>
+    public Transform DrawHand => drawChain != null ? drawChain.effector : null;
 
     private void Awake()
     {

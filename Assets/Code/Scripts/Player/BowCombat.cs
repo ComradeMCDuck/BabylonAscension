@@ -66,6 +66,16 @@ public class BowCombat : MonoBehaviour
     [Header("Arrow Spawn")]
     [SerializeField] private float spawnOffset = 0.15f;
 
+    [Header("Nocked Arrow")]
+    [Tooltip("Shows the arrow in the bow while drawing. It appears when the draw starts and slides back with the drawing hand.")]
+    [SerializeField] private bool showNockedArrow = true;
+    [Tooltip("The nocked arrow uses this sprite's sorting layer and order (plus the offset below), e.g. the bow's sprite. Empty = the character's front-most sprite. Read every frame, so it can be changed in Play mode.")]
+    [SerializeField] private SpriteRenderer nockedArrowSortingReference;
+    [Tooltip("Added to the sorting reference's order: 1 = just in front of it, -1 = just behind it.")]
+    [SerializeField] private int nockedArrowSortingOffset = 1;
+    [Tooltip("Slides the nocked arrow along the aim, in world units, so its back end meets the drawing hand. Positive moves it forward.")]
+    [SerializeField] private float nockedArrowOffset;
+
 
     [Header("Firing")]
     [SerializeField] private float fireCooldown = 0.15f;
@@ -103,6 +113,10 @@ public class BowCombat : MonoBehaviour
     private readonly BowUpgrades upgrades = new BowUpgrades();
     // Arrows bought at altars (plus the basic arrow). Switching to an owned arrow is free.
     private readonly HashSet<GameObject> ownedArrows = new HashSet<GameObject>();
+    // The arrow shown in the bow while drawing (created in Awake when Show Nocked Arrow is on).
+    private NockedArrow nockedArrow;
+    // The character's front-most sprite, used while no Nocked Arrow Sorting Reference is assigned.
+    private SpriteRenderer nockedArrowFallbackReference;
 
     // Shared by all special arrows, so switching arrows doesn't refill them. A run starts with all of them.
     private int specialCharges;
@@ -183,11 +197,42 @@ public class BowCombat : MonoBehaviour
         if (basicArrowPrefab != null) ownedArrows.Add(basicArrowPrefab);
         specialCharges = maxSpecialCharges;
 
+        // Found before the placeholder glow is added, which would otherwise count as the top sprite.
+        SpriteRenderer topSprite = FindTopSprite();
+
         if (fullDrawBonusEffect == null && bowPivot != null)
-            fullDrawBonusEffect = BowBonusGlow.Create(bowPivot, FindTopSprite()).gameObject;
+            fullDrawBonusEffect = BowBonusGlow.Create(bowPivot, topSprite).gameObject;
 
         if (fullDrawBonusEffect != null)
             fullDrawBonusEffect.SetActive(false);
+
+        if (showNockedArrow && bowPivot != null)
+            CreateNockedArrow(topSprite);
+    }
+
+    private void CreateNockedArrow(SpriteRenderer topSprite)
+    {
+        // The rig sits above BowCombat (it finds BowCombat in its children).
+        UpperBodyAimRig aimRig = GetComponentInParent<UpperBodyAimRig>();
+        if (aimRig == null && movementController != null)
+            aimRig = movementController.GetComponentInChildren<UpperBodyAimRig>(true);
+
+        nockedArrowFallbackReference = topSprite;
+        nockedArrow = NockedArrow.Create(this, bowPivot, aimRig);
+    }
+
+    /// <summary>The sprite the nocked arrow sorts against: the assigned reference, or else the character's front-most sprite.</summary>
+    public SpriteRenderer NockedArrowSortingReference =>
+        nockedArrowSortingReference != null ? nockedArrowSortingReference : nockedArrowFallbackReference;
+    /// <summary>Added to the sorting reference's order for the nocked arrow.</summary>
+    public int NockedArrowSortingOffset => nockedArrowSortingOffset;
+    /// <summary>World units the nocked arrow is slid forward along the aim.</summary>
+    public float NockedArrowOffset => nockedArrowOffset;
+
+    private void OnDestroy()
+    {
+        if (nockedArrow != null)
+            Destroy(nockedArrow.gameObject);
     }
 
     /// <summary>The character's front-most sprite, so the placeholder glow can draw above it.</summary>
