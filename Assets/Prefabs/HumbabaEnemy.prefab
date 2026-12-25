@@ -217,7 +217,7 @@ MonoBehaviour:
   alertsEnemies: 0
   hazardKnockback: 0
   hazardKnockbackUp: 0
-  showDebugSprite: 1
+  showDebugSprite: 0
   debugSprite: {fileID: 2746067973201767142}
 --- !u!1 &2710669626181752983
 GameObject:
@@ -1133,7 +1133,7 @@ MonoBehaviour:
   alertsEnemies: 0
   hazardKnockback: 0
   hazardKnockbackUp: 0
-  showDebugSprite: 1
+  showDebugSprite: 0
   debugSprite: {fileID: 2389234578771282184}
 --- !u!1 &7671933259282294577
 GameObject:
